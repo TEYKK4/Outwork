@@ -1,0 +1,83 @@
+using System.Text.Json;
+using Outwork.API.Domain.Entities;
+using Outwork.API.Domain.Exceptions;
+using Outwork.API.Domain.Interfaces;
+using Outwork.API.DTOs.Workout;
+using Outwork.API.Infrastructure.AI;
+
+namespace Outwork.API.Services;
+
+public class WorkoutService
+{
+    private readonly IWorkoutRepository _workoutRepo;
+    private readonly IUserProfileRepository _profileRepo;
+    private readonly IAiWorkoutGenerator _aiGenerator;
+    private readonly IWorkoutValidator _validator;
+    private readonly WorkoutResponseParser _parser;
+
+    public WorkoutService(
+        IWorkoutRepository workoutRepo,
+        IUserProfileRepository profileRepo,
+        IAiWorkoutGenerator aiGenerator,
+        IWorkoutValidator validator,
+        WorkoutResponseParser parser)
+    {
+        _workoutRepo = workoutRepo;
+        _profileRepo = profileRepo;
+        _aiGenerator = aiGenerator;
+        _validator = validator;
+        _parser = parser;
+    }
+
+    public async Task<WorkoutResponse> GenerateAsync(Guid userId, CancellationToken ct = default)
+    {
+        var profile = await _profileRepo.GetByUserIdAsync(userId, ct)
+            ?? throw new DomainException("Profile not found. Please create a profile first.");
+
+        var latest = await _workoutRepo.GetLatestWithFeedbackAsync(userId, ct);
+
+        var (planJson, promptUsed) = await _aiGenerator.GenerateAsync(profile, latest?.Feedback, ct);
+
+        var plan = _parser.Parse(planJson);
+        var safePlan = _validator.Validate(plan, profile.HealthIssues);
+
+        var safeJson = JsonSerializer.Serialize(safePlan);
+        var workout = new Workout(userId, safeJson, promptUsed);
+        await _workoutRepo.CreateAsync(workout, ct);
+
+        return new WorkoutResponse(workout.Id, workout.GeneratedAt, safePlan, null);
+    }
+
+    public async Task SetFeedbackAsync(Guid userId, Guid workoutId, FeedbackRequest request, CancellationToken ct = default)
+    {
+        var workout = await _workoutRepo.GetByIdAsync(workoutId, userId, ct)
+            ?? throw new DomainException("Workout not found.");
+        workout.SetFeedback(request.Rating);
+        await _workoutRepo.UpdateAsync(workout, ct);
+    }
+
+    public async Task<List<WorkoutSummaryResponse>> GetHistoryAsync(Guid userId, int page, int pageSize, CancellationToken ct = default)
+    {
+        var workouts = await _workoutRepo.GetByUserIdAsync(userId, page, pageSize, ct);
+        return workouts.Select(w =>
+        {
+            var plan = _parser.Parse(w.PlanJson);
+            return new WorkoutSummaryResponse(w.Id, w.GeneratedAt, plan.PlanName, plan.Days.Count, w.Feedback);
+        }).ToList();
+    }
+
+    public async Task<WorkoutResponse> GetByIdAsync(Guid userId, Guid workoutId, CancellationToken ct = default)
+    {
+        var workout = await _workoutRepo.GetByIdAsync(workoutId, userId, ct)
+            ?? throw new DomainException("Workout not found.");
+        var plan = _parser.Parse(workout.PlanJson);
+        return new WorkoutResponse(workout.Id, workout.GeneratedAt, plan, workout.Feedback);
+    }
+
+    public async Task DeleteAsync(Guid userId, Guid workoutId, CancellationToken ct = default)
+    {
+        var workout = await _workoutRepo.GetByIdAsync(workoutId, userId, ct)
+            ?? throw new DomainException("Workout not found.");
+        await _workoutRepo.DeleteAsync(workout, ct);
+    }
+}

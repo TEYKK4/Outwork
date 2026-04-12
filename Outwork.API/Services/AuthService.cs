@@ -1,0 +1,31 @@
+using Microsoft.AspNetCore.Identity;
+using Outwork.API.Domain.Exceptions;
+using Outwork.API.DTOs.Auth;
+using Outwork.API.Infrastructure.Auth;
+using Outwork.API.Infrastructure.Data;
+
+namespace Outwork.API.Services;
+
+public class AuthService(UserManager<ApplicationUser> userManager, JwtTokenGenerator jwt)
+{
+    public async Task<AuthResponse> RegisterAsync(RegisterRequest request, CancellationToken ct = default)
+    {
+        var user = new ApplicationUser { UserName = request.Email, Email = request.Email };
+        var result = await userManager.CreateAsync(user, request.Password);
+
+        return !result.Succeeded 
+            ? throw new DomainException(string.Join(", ", result.Errors.Select(e => e.Description))) 
+            : jwt.GenerateToken(user);
+    }
+
+    public async Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken ct = default)
+    {
+        var user = await userManager.FindByEmailAsync(request.Email)
+            ?? throw new DomainException("Invalid credentials.");
+
+        if (!await userManager.CheckPasswordAsync(user, request.Password))
+            throw new DomainException("Invalid credentials.");
+
+        return jwt.GenerateToken(user);
+    }
+}
