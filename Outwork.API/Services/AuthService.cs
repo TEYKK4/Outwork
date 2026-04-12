@@ -24,7 +24,12 @@ public class AuthService(UserManager<ApplicationUser> userManager, JwtTokenGener
             ?? throw new DomainException("Invalid credentials.");
 
         if (!await userManager.CheckPasswordAsync(user, request.Password))
+        {
+            await userManager.AccessFailedAsync(user);
             throw new DomainException("Invalid credentials.");
+        }
+
+        await userManager.ResetAccessFailedCountAsync(user);
 
         return jwt.GenerateToken(user);
     }
