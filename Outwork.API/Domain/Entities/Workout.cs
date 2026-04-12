@@ -6,7 +6,7 @@ namespace Outwork.API.Domain.Entities;
 public class Workout
 {
     public Guid Id { get; private set; } = Guid.NewGuid();
-    public string UserId { get; private set; }
+    public Guid UserId { get; private set; }
     public DateTime GeneratedAt { get; private set; } = DateTime.UtcNow;
     public string PlanJson { get; private set; }
     public string PromptUsed { get; private set; }
@@ -15,7 +15,7 @@ public class Workout
 
     private Workout() { }  // EF Core
 
-    public Workout(string userId, string planJson, string promptUsed)
+    public Workout(Guid userId, string planJson, string promptUsed)
     {
         UserId = userId;
         PlanJson = planJson;

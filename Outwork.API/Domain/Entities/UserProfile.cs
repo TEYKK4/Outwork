@@ -6,7 +6,7 @@ namespace Outwork.API.Domain.Entities;
 public class UserProfile
 {
     public Guid Id { get; private set; } = Guid.NewGuid();
-    public string UserId { get; private set; }
+    public Guid UserId { get; private set; }
     public BodyMetrics Metrics { get; private set; }
     public FitnessLevel Level { get; private set; }
     public FitnessGoal Goal { get; private set; }
@@ -15,9 +15,9 @@ public class UserProfile
     public string Notes { get; private set; } = string.Empty;
     public DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
 
-    private UserProfile() { }  // EF Core
+    private UserProfile() { }
 
-    public UserProfile(string userId, BodyMetrics metrics, FitnessLevel level,
+    public UserProfile(Guid userId, BodyMetrics metrics, FitnessLevel level,
         FitnessGoal goal, Equipment equipment, string healthIssues, string notes)
     {
         UserId = userId;
