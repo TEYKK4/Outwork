@@ -1,4 +1,5 @@
 using System.Text;
+using Scalar.AspNetCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Outwork.API.Extensions;
@@ -29,15 +30,17 @@ builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
     p.WithOrigins("http://localhost:5173").AllowAnyHeader().AllowAnyMethod()));
 
 builder.Services.AddControllers();
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
+    app.MapOpenApi();
+    app.MapScalarApiReference(o => o
+        .WithTitle("Outwork API")
+        .AddPreferredSecuritySchemes("Bearer")
+    ).AllowAnonymous();
 }
 app.UseCors();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
