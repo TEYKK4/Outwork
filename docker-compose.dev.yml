@@ -24,7 +24,7 @@ services:
       dockerfile: Dockerfile
       target: build
     container_name: outwork-api-dev
-    command: dotnet watch run --project /src/Outwork.API
+    command: dotnet watch run --project /src/Outwork.API/Outwork.API.csproj --urls http://+:8080
     restart: unless-stopped
     depends_on:
       db:
@@ -33,8 +33,11 @@ services:
       - "5000:8080"
     volumes:
       - .:/src
+      - /src/Outwork.API/bin
+      - /src/Outwork.API/obj
     environment:
       ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
       ConnectionStrings__Default: Host=db;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       Jwt__Secret: ${JWT_SECRET}
       Jwt__Issuer: ${JWT_ISSUER}
