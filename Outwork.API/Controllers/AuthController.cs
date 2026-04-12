@@ -13,7 +13,7 @@ public class AuthController : ControllerBase
 
     [HttpPost("register")]
     public async Task<ActionResult<AuthResponse>> Register(RegisterRequest request, CancellationToken ct)
-        => Ok(await _service.RegisterAsync(request, ct));
+        => Created(string.Empty, await _service.RegisterAsync(request, ct));
 
     [HttpPost("login")]
     public async Task<ActionResult<AuthResponse>> Login(LoginRequest request, CancellationToken ct)
