@@ -13,7 +13,7 @@ public class Workout
     public FeedbackRating? Feedback { get; private set; }
     public DateTime? FeedbackAt { get; private set; }
 
-    private Workout() { }  // EF Core
+    private Workout() { PlanJson = null!; PromptUsed = null!; }  // EF Core
 
     public Workout(Guid userId, string planJson, string promptUsed)
     {

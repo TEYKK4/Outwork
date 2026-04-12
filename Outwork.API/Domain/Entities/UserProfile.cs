@@ -15,7 +15,7 @@ public class UserProfile
     public string Notes { get; private set; } = string.Empty;
     public DateTime UpdatedAt { get; private set; } = DateTime.UtcNow;
 
-    private UserProfile() { }
+    private UserProfile() { Metrics = null!; }
 
     public UserProfile(Guid userId, BodyMetrics metrics, FitnessLevel level,
         FitnessGoal goal, Equipment equipment, string healthIssues, string notes)
