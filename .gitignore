@@ -1,0 +1,58 @@
+# ========================
+# .NET / ASP.NET Core
+# ========================
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+*.rsuser
+.idea/
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+appsettings.Local.json
+
+# Entity Framework migrations output (keep Migrations/ folder itself)
+*.mdf
+*.ldf
+
+# ========================
+# Node / React / Vite
+# ========================
+client/node_modules/
+client/dist/
+client/.env
+client/.env.*
+!client/.env.example
+client/.vite/
+
+# ========================
+# Docker
+# ========================
+*.override.yml
+
+# ========================
+# Claude Code
+# ========================
+.claude/settings.local.json
+
+# ========================
+# OS
+# ========================
+.DS_Store
+Thumbs.db
+desktop.ini

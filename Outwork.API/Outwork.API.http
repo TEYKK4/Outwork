@@ -1,0 +1,6 @@
+@Outwork.API_HostAddress = http://localhost:5042
+
+GET {{Outwork.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

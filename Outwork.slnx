@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Outwork.API/Outwork.API.csproj" />
+  <Project Path="Outwork.IntegrationTests/Outwork.IntegrationTests.csproj" />
+  <Project Path="Outwork.UnitTests/Outwork.UnitTests.csproj" />
+</Solution>
