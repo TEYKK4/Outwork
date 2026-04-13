@@ -1,12 +1,21 @@
 using System.Text;
+using System.Threading.RateLimiting;
 using Scalar.AspNetCore;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.IdentityModel.Tokens;
 using Outwork.API.Extensions;
 using Outwork.API.Infrastructure.Settings;
 using Outwork.API.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
+
+if (builder.Environment.IsProduction())
+{
+    var jwtSecret = builder.Configuration["JWT:Secret"];
+    if (string.IsNullOrWhiteSpace(jwtSecret) || jwtSecret.StartsWith("change_me"))
+        throw new InvalidOperationException("JWT:Secret is not configured. Set a strong secret before deploying.");
+}
 
 builder.Services.AddApplicationServices(builder.Configuration);
 
@@ -22,11 +31,23 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             ValidateIssuerSigningKey = true,
             ValidIssuer = jwt.Issuer,
             ValidAudience = jwt.Audience,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Secret))
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwt.Secret)),
+            ClockSkew = TimeSpan.Zero
         };
     });
 
-builder.Services.AddCors(o => o.AddDefaultPolicy(p => 
+builder.Services.AddRateLimiter(o =>
+{
+    o.AddFixedWindowLimiter("auth", p =>
+    {
+        p.PermitLimit = 10;
+        p.Window = TimeSpan.FromMinutes(1);
+        p.QueueLimit = 0;
+    });
+    o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+});
+
+builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
     p.WithOrigins("http://localhost:5173").AllowAnyHeader().AllowAnyMethod()));
 
 builder.Services.AddControllers();
@@ -54,6 +75,7 @@ if (app.Environment.IsDevelopment())
     ).AllowAnonymous();
 }
 app.UseCors();
+app.UseRateLimiter();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();

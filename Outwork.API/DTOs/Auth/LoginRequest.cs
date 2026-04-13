@@ -1,3 +1,8 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Outwork.API.DTOs.Auth;
 
-public record LoginRequest(string Email, string Password);
+public record LoginRequest(
+    [Required][EmailAddress][MaxLength(256)] string Email,
+    [Required][MaxLength(128)] string Password
+);
