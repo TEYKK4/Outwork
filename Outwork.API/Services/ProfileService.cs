@@ -25,20 +25,23 @@ public class ProfileService
 
         if (existing is null)
         {
-            var profile = new UserProfile(userId, metrics, request.Level,
-                request.Goal, request.AvailableEquipment, request.HealthIssues, request.Notes);
+            var profile = new UserProfile(userId, request.FirstName, request.LastName, metrics,
+                request.Level, request.Goal, request.AvailableEquipment, request.WorkoutsPerWeek,
+                request.HealthIssues, request.Notes);
             await _repo.CreateAsync(profile, ct);
             return MapToResponse(profile);
         }
 
-        existing.Update(metrics, request.Level, request.Goal,
-            request.AvailableEquipment, request.HealthIssues, request.Notes);
+        existing.Update(request.FirstName, request.LastName, metrics, request.Level, request.Goal,
+            request.AvailableEquipment, request.WorkoutsPerWeek, request.HealthIssues, request.Notes);
         await _repo.UpdateAsync(existing, ct);
         return MapToResponse(existing);
     }
 
     private static ProfileResponse MapToResponse(UserProfile p) => new(
         p.UserId,
+        p.FirstName,
+        p.LastName,
         p.Metrics.HeightCm,
         p.Metrics.WeightKg,
         p.Metrics.Age,
@@ -47,6 +50,7 @@ public class ProfileService
         p.Level,
         p.Goal,
         p.AvailableEquipment,
+        p.WorkoutsPerWeek,
         p.HealthIssues,
         p.Notes,
         p.UpdatedAt);

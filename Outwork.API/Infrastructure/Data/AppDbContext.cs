@@ -8,6 +8,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbCo
 {
     public DbSet<UserProfile> UserProfiles => Set<UserProfile>();
     public DbSet<Workout> Workouts => Set<Workout>();
+    public DbSet<WeightEntry> WeightEntries => Set<WeightEntry>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -15,13 +15,17 @@ public class WorkoutController : ControllerBase
     public WorkoutController(WorkoutService service) => _service = service;
 
     [HttpPost("generate")]
-    public async Task<ActionResult<WorkoutResponse>> Generate(CancellationToken ct)
-        => Ok(await _service.GenerateAsync(UserId, ct));
+    public async Task<ActionResult<WorkoutResponse>> Generate([FromBody] GenerateRequest? request, CancellationToken ct)
+        => Ok(await _service.GenerateAsync(UserId, request?.Message, request?.BasePlanId, ct));
 
     [HttpGet]
     public async Task<ActionResult<List<WorkoutSummaryResponse>>> GetHistory(
         [FromQuery] int page = 1, [FromQuery] int pageSize = 10, CancellationToken ct = default)
         => Ok(await _service.GetHistoryAsync(UserId, page, pageSize, ct));
+
+    [HttpGet("stats")]
+    public async Task<ActionResult<WorkoutStatsResponse>> GetStats(CancellationToken ct)
+        => Ok(await _service.GetStatsAsync(UserId, ct));
 
     [HttpGet("{id:guid}")]
     public async Task<ActionResult<WorkoutResponse>> GetById(Guid id, CancellationToken ct)

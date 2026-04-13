@@ -26,9 +26,11 @@ public class AiWorkoutGenerator : IAiWorkoutGenerator
     }
 
     public async Task<(string planJson, string promptUsed)> GenerateAsync(
-        UserProfile profile, FeedbackRating? previousFeedback, CancellationToken ct = default)
+        UserProfile profile, FeedbackRating? previousFeedback,
+        string? userMessage = null, string? basePlanJson = null,
+        CancellationToken ct = default)
     {
-        var prompt = _promptBuilder.Build(profile, previousFeedback);
+        var prompt = _promptBuilder.Build(profile, previousFeedback, userMessage, basePlanJson);
 
         var request = BuildRequest(prompt);
         _httpClient.DefaultRequestHeaders.Clear();

@@ -13,8 +13,8 @@ public class AuthService(UserManager<ApplicationUser> userManager, JwtTokenGener
         var user = new ApplicationUser { UserName = request.Email, Email = request.Email };
         var result = await userManager.CreateAsync(user, request.Password);
 
-        return !result.Succeeded 
-            ? throw new DomainException(string.Join(", ", result.Errors.Select(e => e.Description))) 
+        return !result.Succeeded
+            ? throw new DomainException(string.Join(", ", result.Errors.Select(e => e.Description)))
             : jwt.GenerateToken(user);
     }
 
@@ -32,5 +32,15 @@ public class AuthService(UserManager<ApplicationUser> userManager, JwtTokenGener
         await userManager.ResetAccessFailedCountAsync(user);
 
         return jwt.GenerateToken(user);
+    }
+
+    public async Task ChangePasswordAsync(Guid userId, ChangePasswordRequest request, CancellationToken ct = default)
+    {
+        var user = await userManager.FindByIdAsync(userId.ToString())
+            ?? throw new DomainException("User not found.");
+
+        var result = await userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
+        if (!result.Succeeded)
+            throw new DomainException("Current password is incorrect.");
     }
 }

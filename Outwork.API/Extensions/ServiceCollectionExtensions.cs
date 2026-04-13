@@ -29,6 +29,7 @@ public static class ServiceCollectionExtensions
         // Repositories
         services.AddScoped<IUserProfileRepository, UserProfileRepository>();
         services.AddScoped<IWorkoutRepository, WorkoutRepository>();
+        services.AddScoped<IWeightEntryRepository, WeightEntryRepository>();
 
         // AI
         services.Configure<AiSettings>(config.GetSection("AI"));
@@ -41,6 +42,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<AuthService>();
         services.AddScoped<ProfileService>();
         services.AddScoped<WorkoutService>();
+        services.AddScoped<ProgressService>();
 
         // Auth
         services.Configure<JwtSettings>(config.GetSection("JWT"));

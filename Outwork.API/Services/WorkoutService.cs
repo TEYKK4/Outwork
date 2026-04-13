@@ -29,7 +29,7 @@ public class WorkoutService
         _parser = parser;
     }
 
-    public async Task<WorkoutResponse> GenerateAsync(Guid userId, CancellationToken ct = default)
+    public async Task<WorkoutResponse> GenerateAsync(Guid userId, string? message = null, Guid? basePlanId = null, CancellationToken ct = default)
     {
         var profile = await _profileRepo.GetByUserIdAsync(userId, ct)
             ?? throw new DomainException("Profile not found. Please create a profile first.");
@@ -41,7 +41,14 @@ public class WorkoutService
 
         var latest = await _workoutRepo.GetLatestWithFeedbackAsync(userId, ct);
 
-        var (planJson, promptUsed) = await _aiGenerator.GenerateAsync(profile, latest?.Feedback, ct);
+        string? basePlanJson = null;
+        if (basePlanId.HasValue)
+        {
+            var baseWorkout = await _workoutRepo.GetByIdAsync(basePlanId.Value, userId, ct);
+            basePlanJson = baseWorkout?.PlanJson;
+        }
+
+        var (planJson, promptUsed) = await _aiGenerator.GenerateAsync(profile, latest?.Feedback, message, basePlanJson, ct);
 
         var plan = _parser.Parse(planJson);
         var safePlan = _validator.Validate(plan, profile.HealthIssues);
@@ -77,6 +84,13 @@ public class WorkoutService
             ?? throw new DomainException("Workout not found.");
         var plan = _parser.Parse(workout.PlanJson);
         return new WorkoutResponse(workout.Id, workout.GeneratedAt, plan, workout.Feedback);
+    }
+
+    public async Task<WorkoutStatsResponse> GetStatsAsync(Guid userId, CancellationToken ct = default)
+    {
+        var stats = await _workoutRepo.GetStatsAsync(userId, ct);
+        var weekly = stats.Weekly.Select(w => new WeeklyCount(w.Week, w.Count)).ToList();
+        return new WorkoutStatsResponse(stats.ThisWeek, stats.Streak, weekly);
     }
 
     public async Task DeleteAsync(Guid userId, Guid workoutId, CancellationToken ct = default)

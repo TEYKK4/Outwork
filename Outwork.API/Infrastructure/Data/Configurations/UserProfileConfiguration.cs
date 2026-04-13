@@ -11,6 +11,8 @@ public class UserProfileConfiguration : IEntityTypeConfiguration<UserProfile>
         builder.HasKey(p => p.Id);
         builder.HasIndex(p => p.UserId).IsUnique();
         builder.OwnsOne(p => p.Metrics);
+        builder.Property(p => p.FirstName).HasMaxLength(100);
+        builder.Property(p => p.LastName).HasMaxLength(100);
         builder.Property(p => p.HealthIssues).HasMaxLength(2000);
         builder.Property(p => p.Notes).HasMaxLength(2000);
     }

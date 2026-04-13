@@ -32,6 +32,46 @@ public class WorkoutRepository : IWorkoutRepository
             .CountAsync(w => w.UserId == userId && w.GeneratedAt >= todayUtc, ct);
     }
 
+    public async Task<WorkoutStats> GetStatsAsync(Guid userId, CancellationToken ct = default)
+    {
+        var cutoff = DateTime.UtcNow.AddDays(-90);
+        var workoutDates = await _context.Workouts
+            .Where(w => w.UserId == userId && w.GeneratedAt >= cutoff)
+            .Select(w => w.GeneratedAt.Date)
+            .ToListAsync(ct);
+
+        var dateSet = workoutDates.ToHashSet();
+        var now = DateTime.UtcNow;
+
+        // Start of current week (Monday)
+        var dayOfWeek = (int)now.DayOfWeek;
+        var daysFromMonday = dayOfWeek == 0 ? 6 : dayOfWeek - 1;
+        var startOfWeek = now.Date.AddDays(-daysFromMonday);
+
+        var thisWeek = workoutDates.Count(d => d >= startOfWeek);
+
+        // Streak: consecutive days going back from today
+        var streak = 0;
+        var date = now.Date;
+        while (dateSet.Contains(date))
+        {
+            streak++;
+            date = date.AddDays(-1);
+        }
+
+        // Weekly aggregation for last 12 weeks
+        var weekly = new List<(DateOnly Week, int Count)>();
+        for (var i = 11; i >= 0; i--)
+        {
+            var weekStart = startOfWeek.AddDays(-7 * i);
+            var weekEnd = weekStart.AddDays(7);
+            var count = workoutDates.Count(d => d >= weekStart && d < weekEnd);
+            weekly.Add((DateOnly.FromDateTime(weekStart), count));
+        }
+
+        return new WorkoutStats(thisWeek, streak, weekly);
+    }
+
     public async Task<Workout?> GetByIdAsync(Guid id, Guid userId, CancellationToken ct = default)
         => await _context.Workouts
             .FirstOrDefaultAsync(w => w.Id == id && w.UserId == userId, ct);

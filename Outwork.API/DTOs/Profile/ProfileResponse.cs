@@ -4,6 +4,8 @@ namespace Outwork.API.DTOs.Profile;
 
 public record ProfileResponse(
     Guid UserId,
+    string FirstName,
+    string LastName,
     int HeightCm,
     float WeightKg,
     int Age,
@@ -12,6 +14,7 @@ public record ProfileResponse(
     FitnessLevel Level,
     FitnessGoal Goal,
     Equipment AvailableEquipment,
+    int WorkoutsPerWeek,
     string HealthIssues,
     string Notes,
     DateTime UpdatedAt);
