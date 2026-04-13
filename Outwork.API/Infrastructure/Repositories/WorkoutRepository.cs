@@ -25,6 +25,13 @@ public class WorkoutRepository : IWorkoutRepository
             .OrderByDescending(w => w.GeneratedAt)
             .FirstOrDefaultAsync(ct);
 
+    public async Task<int> CountTodayAsync(Guid userId, CancellationToken ct = default)
+    {
+        var todayUtc = DateTime.UtcNow.Date;
+        return await _context.Workouts
+            .CountAsync(w => w.UserId == userId && w.GeneratedAt >= todayUtc, ct);
+    }
+
     public async Task<Workout?> GetByIdAsync(Guid id, Guid userId, CancellationToken ct = default)
         => await _context.Workouts
             .FirstOrDefaultAsync(w => w.Id == id && w.UserId == userId, ct);

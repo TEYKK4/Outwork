@@ -34,6 +34,11 @@ public class WorkoutService
         var profile = await _profileRepo.GetByUserIdAsync(userId, ct)
             ?? throw new DomainException("Profile not found. Please create a profile first.");
 
+        const int dailyLimit = 5;
+        var todayCount = await _workoutRepo.CountTodayAsync(userId, ct);
+        if (todayCount >= dailyLimit)
+            throw new DomainException($"Daily limit reached. You can generate up to {dailyLimit} workouts per day.");
+
         var latest = await _workoutRepo.GetLatestWithFeedbackAsync(userId, ct);
 
         var (planJson, promptUsed) = await _aiGenerator.GenerateAsync(profile, latest?.Feedback, ct);
