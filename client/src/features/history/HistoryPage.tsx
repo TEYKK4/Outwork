@@ -1,0 +1,232 @@
+import { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { ChevronDown, ChevronRight, Clock, Repeat } from 'lucide-react';
+import { PageWrapper } from '@/components/shared/PageWrapper';
+import { LoadingSkeleton } from '@/components/shared/LoadingSkeleton';
+import { ErrorAlert } from '@/components/shared/ErrorAlert';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
+import { getHistory, getSession, setFeedback } from '@/api/workouts';
+import { cn } from '@/lib/utils';
+import type { FeedbackRating } from '@/types/workout';
+import type { WorkoutResponse } from '@/types/plan';
+
+const FEEDBACK_LABELS: Record<FeedbackRating, string> = {
+  0: 'Too Easy',
+  1: 'Just Right',
+  2: 'Too Hard',
+};
+
+const FEEDBACK_COLORS: Record<FeedbackRating, string> = {
+  0: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
+  1: 'bg-primary/20 text-primary border-primary/30',
+  2: 'bg-red-500/20 text-red-400 border-red-500/30',
+};
+
+export function HistoryPage() {
+  const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [expandedData, setExpandedData] = useState<Record<string, WorkoutResponse>>({});
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
+  const queryClient = useQueryClient();
+
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['history', { page, pageSize }],
+    queryFn: () => getHistory({ page, pageSize }),
+  });
+
+  const feedbackMutation = useMutation({
+    mutationFn: ({ id, rating }: { id: string; rating: FeedbackRating }) =>
+      setFeedback(id, rating),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['history'] });
+    },
+  });
+
+  if (isLoading) return <LoadingSkeleton />;
+  if (error) {
+    return (
+      <PageWrapper title="History">
+        <ErrorAlert message="Failed to load workout history." />
+      </PageWrapper>
+    );
+  }
+
+  const summaries = data?.items ?? [];
+  const totalPages = Math.ceil((data?.totalCount ?? 0) / pageSize);
+
+  async function toggleExpand(id: string) {
+    if (expandedId === id) {
+      setExpandedId(null);
+      return;
+    }
+    setExpandedId(id);
+    if (!expandedData[id]) {
+      const session = await getSession(id);
+      setExpandedData((prev) => ({ ...prev, [id]: session }));
+    }
+  }
+
+  return (
+    <PageWrapper title="Workout History">
+      {summaries.length === 0 ? (
+        <Card className="bg-card border-border">
+          <CardContent className="py-16 text-center">
+            <p className="text-muted-foreground">No workouts generated yet.</p>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card className="bg-card border-border overflow-hidden">
+          <Table>
+            <TableHeader>
+              <TableRow className="border-border hover:bg-transparent">
+                <TableHead className="w-8" />
+                <TableHead>Date</TableHead>
+                <TableHead>Plan</TableHead>
+                <TableHead className="hidden sm:table-cell">Days</TableHead>
+                <TableHead className="hidden md:table-cell">Feedback</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {summaries.map((summary) => (
+                <>
+                  <TableRow
+                    key={summary.id}
+                    className={cn(
+                      'border-border cursor-pointer hover:bg-muted/30 transition-colors',
+                      expandedId === summary.id && 'bg-muted/20'
+                    )}
+                    onClick={() => toggleExpand(summary.id)}
+                  >
+                    <TableCell className="p-3">
+                      {expandedId === summary.id ? (
+                        <ChevronDown className="h-4 w-4 text-primary" />
+                      ) : (
+                        <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                      )}
+                    </TableCell>
+                    <TableCell className="text-sm font-medium">
+                      {new Date(summary.generatedAt).toLocaleDateString('en-US', {
+                        weekday: 'short',
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric',
+                      })}
+                    </TableCell>
+                    <TableCell>
+                      <span className="text-sm">{summary.planName}</span>
+                    </TableCell>
+                    <TableCell className="hidden sm:table-cell">
+                      <Badge variant="outline" className="border-border font-mono text-xs">
+                        {summary.dayCount} days
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell" onClick={(e) => e.stopPropagation()}>
+                      {summary.feedback != null ? (
+                        <Badge
+                          variant="outline"
+                          className={cn('text-xs', FEEDBACK_COLORS[summary.feedback as FeedbackRating])}
+                        >
+                          {FEEDBACK_LABELS[summary.feedback as FeedbackRating]}
+                        </Badge>
+                      ) : (
+                        <div className="flex gap-1">
+                          {([0, 1, 2] as FeedbackRating[]).map((rating) => (
+                            <Button
+                              key={rating}
+                              variant="outline"
+                              size="sm"
+                              className="h-6 text-xs px-2 border-border hover:border-primary hover:text-primary"
+                              disabled={feedbackMutation.isPending}
+                              onClick={() => feedbackMutation.mutate({ id: summary.id, rating })}
+                            >
+                              {FEEDBACK_LABELS[rating]}
+                            </Button>
+                          ))}
+                        </div>
+                      )}
+                    </TableCell>
+                  </TableRow>
+
+                  {/* Expanded row */}
+                  {expandedId === summary.id && (
+                    <TableRow key={`${summary.id}-expand`} className="border-border hover:bg-transparent">
+                      <TableCell colSpan={5} className="p-0">
+                        <div className="px-6 py-4 bg-background/40 border-t border-border/50">
+                          {expandedData[summary.id] ? (
+                            <div className="space-y-4">
+                              {expandedData[summary.id].plan.days.map((day, i) => (
+                                <div key={i}>
+                                  <p className="text-xs font-semibold text-primary mb-2">
+                                    Day {day.dayNumber} — {day.focus}
+                                  </p>
+                                  <div className="space-y-1">
+                                    {day.exercises.map((ex, j) => (
+                                      <div key={j} className="flex items-center gap-3 text-sm">
+                                        <span className="font-medium flex-1">{ex.name}</span>
+                                        <span className="text-muted-foreground font-mono text-xs flex items-center gap-1">
+                                          <Repeat className="h-3 w-3" />
+                                          {ex.sets} × {ex.reps}
+                                        </span>
+                                        {ex.restSeconds > 0 && (
+                                          <span className="text-muted-foreground font-mono text-xs flex items-center gap-1">
+                                            <Clock className="h-3 w-3" />
+                                            {ex.restSeconds}s
+                                          </span>
+                                        )}
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <p className="text-sm text-muted-foreground">Loading…</p>
+                          )}
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </>
+              ))}
+            </TableBody>
+          </Table>
+
+          {/* Pagination */}
+          {totalPages > 1 && (
+            <div className="flex items-center justify-between px-4 py-3 border-t border-border">
+              <p className="text-xs text-muted-foreground">
+                Page {page} of {totalPages}
+              </p>
+              <div className="flex gap-2">
+                <button
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  disabled={page === 1}
+                  className="text-xs px-3 py-1.5 rounded-md border border-border disabled:opacity-40 hover:border-primary hover:text-primary transition-colors"
+                >
+                  Previous
+                </button>
+                <button
+                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                  disabled={page === totalPages}
+                  className="text-xs px-3 py-1.5 rounded-md border border-border disabled:opacity-40 hover:border-primary hover:text-primary transition-colors"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          )}
+        </Card>
+      )}
+    </PageWrapper>
+  );
+}
