@@ -49,7 +49,7 @@ public class ProfileService
         p.Metrics.Bmi,
         p.Level,
         p.Goal,
-        p.AvailableEquipment,
+        (int)p.AvailableEquipment,
         p.WorkoutsPerWeek,
         p.HealthIssues,
         p.Notes,

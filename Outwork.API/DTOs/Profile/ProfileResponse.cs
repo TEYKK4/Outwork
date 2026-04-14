@@ -13,7 +13,7 @@ public record ProfileResponse(
     float Bmi,
     FitnessLevel Level,
     FitnessGoal Goal,
-    Equipment AvailableEquipment,
+    int AvailableEquipment,
     int WorkoutsPerWeek,
     string HealthIssues,
     string Notes,
