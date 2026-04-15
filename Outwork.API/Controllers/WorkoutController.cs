@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Outwork.API.DTOs.Workout;
 using Outwork.API.Services;
 
@@ -15,6 +16,7 @@ public class WorkoutController : ControllerBase
     public WorkoutController(WorkoutService service) => _service = service;
 
     [HttpPost("generate")]
+    [EnableRateLimiting("ai-generate")]
     public async Task<ActionResult<WorkoutResponse>> Generate([FromBody] GenerateRequest? request, CancellationToken ct)
         => Ok(await _service.GenerateAsync(UserId, request?.Message, request?.BasePlanId, ct));
 
