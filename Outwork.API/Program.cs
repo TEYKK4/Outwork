@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text;
 using System.Threading.RateLimiting;
 using Scalar.AspNetCore;
@@ -44,6 +45,19 @@ builder.Services.AddRateLimiter(o =>
         p.Window = TimeSpan.FromMinutes(1);
         p.QueueLimit = 0;
     });
+
+    o.AddPolicy<string>("ai-generate", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier)
+                ?? httpContext.Connection.RemoteIpAddress?.ToString()
+                ?? "anon",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = 10,
+                Window = TimeSpan.FromHours(1),
+                QueueLimit = 0
+            }));
+
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 });
 

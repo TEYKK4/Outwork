@@ -36,7 +36,6 @@
     <Folder Include="Infrastructure\Data\Configurations\" />
     <Folder Include="Infrastructure\Repositories\" />
     <Folder Include="Middleware\" />
-    <Folder Include="Services\" />
   </ItemGroup>
 
 </Project>
