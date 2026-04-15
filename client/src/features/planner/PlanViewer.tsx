@@ -60,7 +60,7 @@ export function PlanViewer({ plan, onViewHistory }: PlanViewerProps) {
               value={`day-${i}`}
               className="border border-border rounded-lg bg-card overflow-hidden"
             >
-              <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-muted/20 [&[data-state=open]]:bg-primary/5">
+              <AccordionTrigger className="px-4 py-3 hover:no-underline hover:bg-muted/20 data-[state=open]:bg-primary/5">
                 <div className="flex items-center gap-3 text-left">
                   <Badge className="bg-primary/20 text-primary border-primary/30 text-xs font-mono w-14 justify-center">
                     Day {day.dayNumber}
