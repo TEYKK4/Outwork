@@ -22,6 +22,10 @@ export async function setFeedback(id: string, rating: FeedbackRating): Promise<v
   await apiClient.patch(`/api/workout/${id}/feedback`, { rating });
 }
 
+export async function deleteWorkout(id: string): Promise<void> {
+  await apiClient.delete(`/api/workout/${id}`);
+}
+
 export async function getWeeklyStats(): Promise<{
   thisWeek: number;
   streak: number;
