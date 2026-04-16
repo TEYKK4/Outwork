@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, ChevronRight, Clock, Repeat } from 'lucide-react';
+import { ChevronDown, ChevronRight, Clock, Repeat, Trash2, X } from 'lucide-react';
 import { PageWrapper } from '@/components/shared/PageWrapper';
 import { LoadingSkeleton } from '@/components/shared/LoadingSkeleton';
 import { ErrorAlert } from '@/components/shared/ErrorAlert';
@@ -15,7 +15,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { getHistory, getSession, setFeedback } from '@/api/workouts';
+import { getHistory, getSession, setFeedback, deleteWorkout } from '@/api/workouts';
 import { cn } from '@/lib/utils';
 import type { FeedbackRating } from '@/types/workout';
 import type { WorkoutResponse } from '@/types/plan';
@@ -36,6 +36,7 @@ export function HistoryPage() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const [expandedData, setExpandedData] = useState<Record<string, WorkoutResponse>>({});
   const [page, setPage] = useState(1);
+  const [deletePendingId, setDeletePendingId] = useState<string | null>(null);
   const pageSize = 10;
   const queryClient = useQueryClient();
 
@@ -48,6 +49,16 @@ export function HistoryPage() {
     mutationFn: ({ id, rating }: { id: string; rating: FeedbackRating }) =>
       setFeedback(id, rating),
     onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['history'] });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => deleteWorkout(id),
+    onSuccess: (_data, id) => {
+      setDeletePendingId(null);
+      if (expandedId === id) setExpandedId(null);
+      setExpandedData((prev) => { const next = { ...prev }; delete next[id]; return next; });
       queryClient.invalidateQueries({ queryKey: ['history'] });
     },
   });
@@ -94,6 +105,7 @@ export function HistoryPage() {
                 <TableHead>Plan</TableHead>
                 <TableHead className="hidden sm:table-cell">Days</TableHead>
                 <TableHead className="hidden md:table-cell">Feedback</TableHead>
+                <TableHead className="w-8" />
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -155,12 +167,44 @@ export function HistoryPage() {
                         </div>
                       )}
                     </TableCell>
+                    <TableCell className="p-2 text-right" onClick={(e) => e.stopPropagation()}>
+                      {deletePendingId === summary.id ? (
+                        <div className="flex items-center gap-1 justify-end">
+                          <Button
+                            variant="destructive"
+                            size="sm"
+                            className="h-6 text-xs px-2"
+                            disabled={deleteMutation.isPending}
+                            onClick={() => deleteMutation.mutate(summary.id)}
+                          >
+                            Delete
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-6 w-6 p-0"
+                            onClick={() => setDeletePendingId(null)}
+                          >
+                            <X className="h-3 w-3" />
+                          </Button>
+                        </div>
+                      ) : (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className="h-6 w-6 p-0 text-muted-foreground hover:text-destructive"
+                          onClick={() => setDeletePendingId(summary.id)}
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                    </TableCell>
                   </TableRow>
 
                   {/* Expanded row */}
                   {expandedId === summary.id && (
                     <TableRow key={`${summary.id}-expand`} className="border-border hover:bg-transparent">
-                      <TableCell colSpan={5} className="p-0">
+                      <TableCell colSpan={6} className="p-0">
                         <div className="px-6 py-4 bg-background/40 border-t border-border/50">
                           {expandedData[summary.id] ? (
                             <div className="space-y-4">
