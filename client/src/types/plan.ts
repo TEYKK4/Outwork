@@ -1,3 +1,5 @@
+import type { FitnessGoal, FitnessLevel, EquipmentType } from './profile';
+
 export interface Exercise {
   name: string;
   sets: number;
@@ -23,4 +25,12 @@ export interface WorkoutResponse {
   generatedAt: string;
   plan: WorkoutPlan;
   feedback: number | null;
+}
+
+export interface WizardData {
+  goal: FitnessGoal;
+  level: FitnessLevel;
+  workoutsPerWeek: number;
+  equipmentOverride: EquipmentType[];
+  sessionNotes: string;
 }
