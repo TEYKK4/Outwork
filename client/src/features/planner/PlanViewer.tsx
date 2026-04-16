@@ -1,4 +1,5 @@
 import { History, Clock, Repeat } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -11,10 +12,10 @@ import type { WorkoutPlan } from '@/types/plan';
 
 interface PlanViewerProps {
   plan: WorkoutPlan | null;
-  onViewHistory: () => void;
+  onNewPlan: () => void;
 }
 
-export function PlanViewer({ plan, onViewHistory }: PlanViewerProps) {
+export function PlanViewer({ plan, onNewPlan }: PlanViewerProps) {
   if (!plan) {
     return (
       <div className="flex h-full items-center justify-center text-center p-8">
@@ -35,19 +36,20 @@ export function PlanViewer({ plan, onViewHistory }: PlanViewerProps) {
       <div className="p-4 border-b border-border space-y-3">
         <div>
           <h2 className="text-lg font-bold">{plan.planName}</h2>
-          <p className="text-sm text-muted-foreground">
-            {plan.days.length} training days
-          </p>
+          <p className="text-sm text-muted-foreground">{plan.days.length} training days</p>
         </div>
-        <Button
-          onClick={onViewHistory}
-          size="sm"
-          variant="outline"
-          className="border-border gap-2 hover:border-primary hover:text-primary"
-        >
-          <History className="h-3.5 w-3.5" />
-          View in History
-        </Button>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/history"
+            className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <History className="h-3.5 w-3.5" />
+            History
+          </Link>
+          <Button onClick={onNewPlan} size="sm" variant="ghost">
+            New Plan
+          </Button>
+        </div>
       </div>
 
       {/* Days accordion */}
@@ -67,9 +69,7 @@ export function PlanViewer({ plan, onViewHistory }: PlanViewerProps) {
                   </Badge>
                   <div>
                     <p className="text-sm font-semibold">{day.focus}</p>
-                    <p className="text-xs text-muted-foreground">
-                      {day.exercises.length} exercises
-                    </p>
+                    <p className="text-xs text-muted-foreground">{day.exercises.length} exercises</p>
                   </div>
                 </div>
               </AccordionTrigger>
