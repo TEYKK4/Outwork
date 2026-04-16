@@ -33,7 +33,7 @@ public static class ServiceCollectionExtensions
 
         // AI
         services.Configure<AiSettings>(config.GetSection("AI"));
-        services.AddHttpClient<IAiWorkoutGenerator, AiWorkoutGenerator>();
+        services.AddSingleton<IAiWorkoutGenerator, AiWorkoutGenerator>();
         services.AddSingleton<PromptBuilder>();
         services.AddSingleton<WorkoutResponseParser>();
         services.AddSingleton<IWorkoutValidator, WorkoutSafetyValidator>();
