@@ -1,10 +1,23 @@
 import { useState, useCallback } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import axios from 'axios';
+import { toast } from 'sonner';
 import { generateWorkout } from '@/api/plans';
 import { updateProfile } from '@/api/profile';
 import { useProfileStore } from '@/store/profileStore';
 import { equipmentToBitmask } from '@/lib/constants';
 import type { WorkoutPlan, WizardData } from '@/types/plan';
+
+function extractApiError(err: unknown): string {
+  if (axios.isAxiosError(err)) {
+    if (err.response?.status === 429) {
+      return 'Too many requests. Please wait before trying again.';
+    }
+    const msg = (err.response?.data as { error?: string })?.error;
+    if (msg) return msg;
+  }
+  return 'Something went wrong. Please try again.';
+}
 
 export interface ChatMessage {
   id: string;
@@ -90,7 +103,8 @@ export function usePlanner() {
           },
         ]);
         setView('canvas');
-      } catch {
+      } catch (err) {
+        toast.error(extractApiError(err));
         setView('wizard');
       }
     },
@@ -123,18 +137,7 @@ export function usePlanner() {
             ]);
           },
           onError: (err: unknown) => {
-            const isLimitError =
-              err instanceof Error && err.message.includes('Daily limit');
-            setMessages((prev) => [
-              ...prev,
-              {
-                id: crypto.randomUUID(),
-                role: 'assistant',
-                content: isLimitError
-                  ? "You've reached the 5 generations for today. Come back tomorrow!"
-                  : 'Sorry, I ran into an issue generating your plan. Please try again.',
-              },
-            ]);
+            toast.error(extractApiError(err));
           },
         }
       );
