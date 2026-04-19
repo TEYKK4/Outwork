@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { LogOut } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { MobileSidebar } from './MobileSidebar';
@@ -8,12 +9,14 @@ import { useProfileStore } from '@/store/profileStore';
 
 export function Navbar() {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { logout } = useAuthStore();
   const { profile, clearProfile } = useProfileStore();
 
   function handleLogout() {
     logout();
     clearProfile();
+    queryClient.clear();
     navigate('/login');
   }
 
