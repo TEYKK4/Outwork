@@ -32,14 +32,26 @@ public class AiWorkoutGenerator : IAiWorkoutGenerator, IAsyncDisposable
     {
         var prompt = _promptBuilder.Build(profile, previousFeedback, userMessage, basePlanJson);
 
-        var response = await _client.Models.GenerateContentAsync(
-            model: _model,
-            contents: prompt,
-            config: new GenerateContentConfig { ResponseMimeType = "application/json" },
-            cancellationToken: ct);
+        GenerateContentResponse response;
+        try
+        {
+            response = await _client.Models.GenerateContentAsync(
+                model: _model,
+                contents: prompt,
+                config: new GenerateContentConfig { ResponseMimeType = "application/json" },
+                cancellationToken: ct);
+        }
+        catch (ClientError ex) when (ex.Message.Contains("429") || ex.Message.Contains("RESOURCE_EXHAUSTED"))
+        {
+            throw new AiUnavailableException("AI rate limit reached. Try again in a minute.");
+        }
+        catch (Exception ex) when (ex is ClientError or ServerError)
+        {
+            throw new AiUnavailableException("AI service is unavailable. Try again later.");
+        }
 
-        var content = response.Text
-            ?? throw new DomainException("Empty response from AI.");
+        var content = response.Candidates?.FirstOrDefault()?.Content?.Parts?.FirstOrDefault()?.Text
+            ?? throw new DomainException("AI returned an empty or blocked response.");
 
         _parser.Parse(content);  // validate it parses
 
