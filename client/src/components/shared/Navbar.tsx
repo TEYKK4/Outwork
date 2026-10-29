@@ -43,6 +43,7 @@ export function Navbar() {
         <Button
           variant="ghost"
           size="icon"
+          aria-label="Log out"
           onClick={handleLogout}
           className="h-8 w-8 text-muted-foreground hover:text-foreground"
         >
