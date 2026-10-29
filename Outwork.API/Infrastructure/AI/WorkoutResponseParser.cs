@@ -10,10 +10,19 @@ public class WorkoutResponseParser
     public WorkoutPlan Parse(string aiResponseJson)
     {
         var json = ExtractJson(aiResponseJson);
-        var plan = JsonSerializer.Deserialize<WorkoutPlan>(json, new JsonSerializerOptions
+        WorkoutPlan? plan;
+        try
         {
-            PropertyNameCaseInsensitive = true
-        });
+            plan = JsonSerializer.Deserialize<WorkoutPlan>(json, new JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            });
+        }
+        catch (JsonException)
+        {
+            throw new DomainException("Failed to parse workout plan from AI response.");
+        }
+
         return plan ?? throw new DomainException("Failed to parse workout plan from AI response.");
     }
 
