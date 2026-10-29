@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, ChevronRight, Clock, Repeat, Trash2, X } from 'lucide-react';
+import { toast } from 'sonner';
 import { PageWrapper } from '@/components/shared/PageWrapper';
 import { LoadingSkeleton } from '@/components/shared/LoadingSkeleton';
 import { ErrorAlert } from '@/components/shared/ErrorAlert';
@@ -60,6 +61,10 @@ export function HistoryPage() {
       if (expandedId === id) setExpandedId(null);
       setExpandedData((prev) => { const next = { ...prev }; delete next[id]; return next; });
       queryClient.invalidateQueries({ queryKey: ['history'] });
+    },
+    onError: () => {
+      setDeletePendingId(null);
+      toast.error('Could not delete the workout. Please try again.');
     },
   });
 
