@@ -23,6 +23,9 @@ public class AuthService(UserManager<ApplicationUser> userManager, JwtTokenGener
         var user = await userManager.FindByEmailAsync(request.Email)
             ?? throw new DomainException("Invalid credentials.");
 
+        if (await userManager.IsLockedOutAsync(user))
+            throw new DomainException("Account is temporarily locked. Try again later.");
+
         if (!await userManager.CheckPasswordAsync(user, request.Password))
         {
             await userManager.AccessFailedAsync(user);
