@@ -70,6 +70,9 @@ public class WorkoutService
 
     public async Task<List<WorkoutSummaryResponse>> GetHistoryAsync(Guid userId, int page, int pageSize, CancellationToken ct = default)
     {
+        page = Math.Max(page, 1);
+        pageSize = Math.Clamp(pageSize, 1, 50);
+
         var workouts = await _workoutRepo.GetByUserIdAsync(userId, page, pageSize, ct);
         return workouts.Select(w =>
         {

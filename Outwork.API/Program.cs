@@ -90,9 +90,9 @@ if (app.Environment.IsDevelopment())
     ).AllowAnonymous();
 }
 app.UseCors();
-app.UseRateLimiter();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.MapControllers();
 app.Run();
