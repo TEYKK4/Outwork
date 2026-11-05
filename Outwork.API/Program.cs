@@ -61,8 +61,13 @@ builder.Services.AddRateLimiter(o =>
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
 });
 
+var corsOrigin = builder.Configuration["Cors:Origin"];
+corsOrigin = string.IsNullOrWhiteSpace(corsOrigin)
+    ? "http://localhost:5173"
+    : corsOrigin.Trim().TrimEnd('/');
+
 builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
-    p.WithOrigins((builder.Configuration["Cors:Origin"] ?? "http://localhost:5173").TrimEnd('/')).AllowAnyHeader().AllowAnyMethod()));
+    p.WithOrigins(corsOrigin).AllowAnyHeader().AllowAnyMethod()));
 
 builder.Services.AddControllers().AddJsonOptions(o =>
     o.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
