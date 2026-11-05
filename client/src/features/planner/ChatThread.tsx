@@ -90,6 +90,7 @@ export function ChatThread({ messages, isGenerating, onSend }: ChatThreadProps) 
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
+            maxLength={1000}
             placeholder="Describe your workout goals… (Enter to send)"
             className="min-h-11 max-h-32 resize-none bg-background border-border focus-visible:ring-primary"
             disabled={isGenerating}

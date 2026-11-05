@@ -142,6 +142,7 @@ export function PlannerWizard({ defaultValues, onGenerate, isGenerating }: Plann
                 value={form.sessionNotes}
                 onChange={(e) => setForm((prev) => ({ ...prev, sessionNotes: e.target.value }))}
                 placeholder="e.g., avoid legs today, only 45 min"
+                maxLength={1000}
                 className="resize-none"
                 disabled={isGenerating}
               />
