@@ -62,7 +62,7 @@ builder.Services.AddRateLimiter(o =>
 });
 
 builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
-    p.WithOrigins(builder.Configuration["Cors:Origin"] ?? "http://localhost:5173").AllowAnyHeader().AllowAnyMethod()));
+    p.WithOrigins((builder.Configuration["Cors:Origin"] ?? "http://localhost:5173").TrimEnd('/')).AllowAnyHeader().AllowAnyMethod()));
 
 builder.Services.AddControllers().AddJsonOptions(o =>
     o.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter()));
