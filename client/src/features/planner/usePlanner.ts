@@ -78,7 +78,10 @@ export function usePlanner() {
               notes: profile.notes,
             });
           } catch (err) {
+            // generating now would use the stale saved profile and ignore the user's choices
             toast.error(extractApiError(err));
+            setView('wizard');
+            return;
           }
         }
       }
