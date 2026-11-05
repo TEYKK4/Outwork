@@ -23,6 +23,7 @@ export function PlannerPage() {
     return (
       <PageWrapper title="AI Planner">
         <PlannerWizard
+          key={profile ? 'profile' : 'no-profile'}
           defaultValues={defaultValues}
           onGenerate={handleGenerate}
           isGenerating={view === 'generating'}

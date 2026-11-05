@@ -36,7 +36,7 @@ export function usePlanner() {
   const { profile, setProfile } = useProfileStore();
   const queryClient = useQueryClient();
 
-  const updateProfileMutation = useMutation({
+  const { mutateAsync: saveProfile } = useMutation({
     mutationFn: updateProfile,
     onSuccess: (data) => {
       setProfile(data);
@@ -48,6 +48,7 @@ export function usePlanner() {
     mutationFn: ({ message, basePlanId }: { message?: string; basePlanId?: string }) =>
       generateWorkout(message, basePlanId),
   });
+  const { mutate: generate, mutateAsync: generateAsync } = generateMutation;
 
   const handleGenerate = useCallback(
     async (data: WizardData) => {
@@ -60,28 +61,36 @@ export function usePlanner() {
           data.workoutsPerWeek !== profile.workoutsPerWeek;
 
         if (stableChanged) {
-          updateProfileMutation.mutate({
-            firstName: profile.firstName,
-            lastName: profile.lastName,
-            heightCm: profile.heightCm,
-            weightKg: profile.weightKg,
-            age: profile.age,
-            gender: profile.gender,
-            goal: data.goal,
-            level: data.level,
-            workoutsPerWeek: data.workoutsPerWeek,
-            availableEquipment: equipmentToBitmask(profile.availableEquipment),
-            healthIssues: profile.healthIssues,
-            notes: profile.notes,
-          });
+          // the server builds the prompt from the saved profile, so wait for the save
+          try {
+            await saveProfile({
+              firstName: profile.firstName,
+              lastName: profile.lastName,
+              heightCm: profile.heightCm,
+              weightKg: profile.weightKg,
+              age: profile.age,
+              gender: profile.gender,
+              goal: data.goal,
+              level: data.level,
+              workoutsPerWeek: data.workoutsPerWeek,
+              availableEquipment: equipmentToBitmask(profile.availableEquipment),
+              healthIssues: profile.healthIssues,
+              notes: profile.notes,
+            });
+          } catch (err) {
+            // generating now would use the stale saved profile and ignore the user's choices
+            toast.error(extractApiError(err));
+            setView('wizard');
+            return;
+          }
         }
       }
 
       const parts: string[] = [];
+      const savedEquipment = profile?.availableEquipment ?? [];
       if (
-        profile &&
         JSON.stringify([...data.equipmentOverride].sort()) !==
-          JSON.stringify([...profile.availableEquipment].sort())
+        JSON.stringify([...savedEquipment].sort())
       ) {
         parts.push(`Equipment today: ${data.equipmentOverride.join(', ')}`);
       }
@@ -91,7 +100,7 @@ export function usePlanner() {
       const message = parts.length > 0 ? parts.join('. ') : undefined;
 
       try {
-        const result = await generateMutation.mutateAsync({ message, basePlanId: undefined });
+        const result = await generateAsync({ message, basePlanId: undefined });
         setCurrentPlan(result.plan);
         setCurrentPlanId(result.id);
         queryClient.invalidateQueries({ queryKey: ['history'] });
@@ -108,7 +117,7 @@ export function usePlanner() {
         setView('wizard');
       }
     },
-    [profile, generateMutation, queryClient, updateProfileMutation]
+    [profile, generateAsync, queryClient, saveProfile]
   );
 
   const handleRefine = useCallback(
@@ -120,7 +129,7 @@ export function usePlanner() {
       };
       setMessages((prev) => [...prev, userMsg]);
 
-      generateMutation.mutate(
+      generate(
         { message: content, basePlanId: currentPlanId ?? undefined },
         {
           onSuccess: (data) => {
@@ -142,7 +151,7 @@ export function usePlanner() {
         }
       );
     },
-    [currentPlanId, generateMutation, queryClient]
+    [currentPlanId, generate, queryClient]
   );
 
   const handleNewPlan = useCallback(() => {
