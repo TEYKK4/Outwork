@@ -41,13 +41,13 @@ public class AiWorkoutGenerator : IAiWorkoutGenerator, IAsyncDisposable
                 config: new GenerateContentConfig { ResponseMimeType = "application/json" },
                 cancellationToken: ct);
         }
-        catch (ClientError ex) when (ex.Message.Contains("429") || ex.Message.Contains("RESOURCE_EXHAUSTED"))
+        catch (ClientError ex) when (ex.StatusCode == 429)
         {
-            throw new AiUnavailableException("AI rate limit reached. Try again in a minute.");
+            throw new AiUnavailableException("AI rate limit reached. Try again in a minute.", ex);
         }
         catch (Exception ex) when (ex is ClientError or ServerError)
         {
-            throw new AiUnavailableException("AI service is unavailable. Try again later.");
+            throw new AiUnavailableException("AI service is unavailable. Try again later.", ex);
         }
 
         var content = response.Candidates?.FirstOrDefault()?.Content?.Parts?.FirstOrDefault()?.Text
