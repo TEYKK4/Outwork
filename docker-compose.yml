@@ -32,6 +32,8 @@ services:
       Jwt__Issuer: ${JWT_ISSUER}
       Jwt__Audience: ${JWT_AUDIENCE}
       AI__ApiKey: ${AI_API_KEY}
+      AI__Model: ${AI_MODEL:-gemini-3.1-flash-lite-preview}
+      Cors__Origin: ${CORS_ORIGIN:-http://localhost}
     networks:
       - outwork
 
