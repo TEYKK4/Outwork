@@ -78,6 +78,18 @@ public class WorkoutServiceTests
     }
 
     [Fact]
+    public async Task GenerateAsync_OneBelowDailyLimit_StillGenerates()
+    {
+        SetupProfile(CreateProfile());
+        SetupAiReturns(PlanJson());
+        _workoutRepo.Setup(r => r.CountTodayAsync(UserId, It.IsAny<CancellationToken>())).ReturnsAsync(4);
+
+        await _service.GenerateAsync(UserId);
+
+        _workoutRepo.Verify(r => r.CreateAsync(It.IsAny<Workout>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
     public async Task GenerateAsync_ValidResponse_SavesValidatedPlanAndReturnsIt()
     {
         var profile = CreateProfile("knee pain");
