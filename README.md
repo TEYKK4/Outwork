@@ -21,7 +21,6 @@ Outwork.API/              ASP.NET Core API (folder-based Clean Architecture)
   Controllers/            thin HTTP layer
   DTOs/  Middleware/  Extensions/
 Outwork.UnitTests/        xUnit unit tests
-Outwork.IntegrationTests/ integration tests (placeholder)
 client/                   React SPA, served by nginx in Docker
 ```
 
