@@ -45,8 +45,13 @@ export function LoginPage() {
       navigate('/dashboard');
     },
     onError: (err) => {
-      if (axios.isAxiosError(err) && err.response?.status === 401) {
-        setError('Invalid email or password.');
+      // the API answers bad credentials with 400 { error }, not 401
+      const status = axios.isAxiosError(err) ? err.response?.status : undefined;
+      if (status === 400 || status === 401) {
+        const apiMessage = axios.isAxiosError(err)
+          ? (err.response?.data as { error?: string } | undefined)?.error
+          : undefined;
+        setError(apiMessage ?? 'Invalid email or password.');
       } else {
         setError('Something went wrong. Please try again.');
       }
