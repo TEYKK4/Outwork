@@ -5,13 +5,8 @@ import { AuthGuard } from './AuthGuard';
 import { LandingPage } from '@/features/landing/LandingPage';
 import { LoginPage } from '@/features/auth/LoginPage';
 import { RegisterPage } from '@/features/auth/RegisterPage';
-import { SetupWizard } from '@/features/onboarding/SetupWizard';
-import { DashboardPage } from '@/features/dashboard/DashboardPage';
-import { PlannerPage } from '@/features/planner/PlannerPage';
-import { HistoryPage } from '@/features/history/HistoryPage';
-import { ProgressPage } from '@/features/progress/ProgressPage';
-import { ProfilePage } from '@/features/profile/ProfilePage';
 
+// Authenticated pages are code-split and loaded on first navigation
 export const router = createBrowserRouter([
   // Public-only — guests only; authenticated users are sent to /dashboard
   {
@@ -27,7 +22,7 @@ export const router = createBrowserRouter([
   {
     element: <AuthGuard />,
     children: [
-      { path: '/onboarding/setup', element: <SetupWizard /> },
+      { path: '/onboarding/setup', lazy: () => import('@/features/onboarding/SetupWizard').then((m) => ({ Component: m.SetupWizard })) },
     ],
   },
 
@@ -35,11 +30,11 @@ export const router = createBrowserRouter([
   {
     element: <ProtectedRoute />,
     children: [
-      { path: '/dashboard', element: <DashboardPage /> },
-      { path: '/planner', element: <PlannerPage /> },
-      { path: '/history', element: <HistoryPage /> },
-      { path: '/progress', element: <ProgressPage /> },
-      { path: '/profile', element: <ProfilePage /> },
+      { path: '/dashboard', lazy: () => import('@/features/dashboard/DashboardPage').then((m) => ({ Component: m.DashboardPage })) },
+      { path: '/planner', lazy: () => import('@/features/planner/PlannerPage').then((m) => ({ Component: m.PlannerPage })) },
+      { path: '/history', lazy: () => import('@/features/history/HistoryPage').then((m) => ({ Component: m.HistoryPage })) },
+      { path: '/progress', lazy: () => import('@/features/progress/ProgressPage').then((m) => ({ Component: m.ProgressPage })) },
+      { path: '/profile', lazy: () => import('@/features/profile/ProfilePage').then((m) => ({ Component: m.ProfilePage })) },
     ],
   },
 
