@@ -38,14 +38,22 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-// API is only reachable through the nginx proxy, so trust its X-Forwarded-For for client IPs
-builder.Services.Configure<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions>(o =>
+// Trust X-Forwarded-For only from the reverse proxy's network (set in prod compose).
+// When unset (dev, API port published), the header is ignored so clients can't spoof their IP.
+var trustedProxyNetwork = builder.Configuration["ReverseProxy:TrustedNetwork"];
+var useForwardedHeaders = !string.IsNullOrWhiteSpace(trustedProxyNetwork);
+if (useForwardedHeaders)
 {
-    o.ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor
-        | Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto;
-    o.KnownIPNetworks.Clear();
-    o.KnownProxies.Clear();
-});
+    var network = System.Net.IPNetwork.Parse(trustedProxyNetwork!.Trim());
+    builder.Services.Configure<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions>(o =>
+    {
+        o.ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor
+            | Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto;
+        o.KnownIPNetworks.Clear();
+        o.KnownProxies.Clear();
+        o.KnownIPNetworks.Add(network);
+    });
+}
 
 builder.Services.AddRateLimiter(o =>
 {
@@ -125,7 +133,8 @@ if (app.Environment.IsDevelopment())
         .AddPreferredSecuritySchemes("Bearer")
     ).AllowAnonymous();
 }
-app.UseForwardedHeaders();
+if (useForwardedHeaders)
+    app.UseForwardedHeaders();
 app.UseCors();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseAuthentication();
