@@ -35,11 +35,11 @@ Single ASP.NET Core 10 project with folder-based Clean Architecture:
 ## Tech Stack
 - .NET 10, EF Core 10, ASP.NET Identity, JWT Bearer
 - PostgreSQL (runs in Docker, connection string from environment variables)
-- React 18 + TypeScript + Vite
+- React 19 + TypeScript + Vite
 - shadcn/ui + Tailwind CSS for UI components
-- Claude/OpenAI API for workout generation (called from backend only)
+- Google Gemini API for workout generation (called from backend only)
 - Docker + Docker Compose for all services
-- xUnit + Moq for testing
+- xUnit + Moq + FluentAssertions for unit tests, Playwright for e2e
 
 ## Docker
 - Backend: multi-stage build (sdk:10.0 → aspnet:10.0), non-root user
