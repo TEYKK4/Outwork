@@ -38,14 +38,28 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
+// API is only reachable through the nginx proxy, so trust its X-Forwarded-For for client IPs
+builder.Services.Configure<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions>(o =>
+{
+    o.ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor
+        | Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto;
+    o.KnownIPNetworks.Clear();
+    o.KnownProxies.Clear();
+});
+
 builder.Services.AddRateLimiter(o =>
 {
-    o.AddFixedWindowLimiter("auth", p =>
-    {
-        p.PermitLimit = 10;
-        p.Window = TimeSpan.FromMinutes(1);
-        p.QueueLimit = 0;
-    });
+    // per client IP; a single global window would let 10 requests lock out every user
+    var authPermitLimit = builder.Configuration.GetValue("RateLimiting:AuthPermitPerMinute", 10);
+    o.AddPolicy<string>("auth", httpContext =>
+        RateLimitPartition.GetFixedWindowLimiter(
+            httpContext.Connection.RemoteIpAddress?.ToString() ?? "anon",
+            _ => new FixedWindowRateLimiterOptions
+            {
+                PermitLimit = authPermitLimit,
+                Window = TimeSpan.FromMinutes(1),
+                QueueLimit = 0
+            }));
 
     o.AddPolicy<string>("ai-generate", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
@@ -111,6 +125,7 @@ if (app.Environment.IsDevelopment())
         .AddPreferredSecuritySchemes("Bearer")
     ).AllowAnonymous();
 }
+app.UseForwardedHeaders();
 app.UseCors();
 app.UseRateLimiter();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
