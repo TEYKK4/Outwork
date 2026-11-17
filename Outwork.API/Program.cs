@@ -38,14 +38,26 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-// API is only reachable through the nginx proxy, so trust its X-Forwarded-For for client IPs
-builder.Services.Configure<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions>(o =>
+// Trust X-Forwarded-For only from the reverse proxy's network (set in prod compose).
+// When unset (dev, API port published), the header is ignored so clients can't spoof their IP.
+var trustedProxyNetwork = builder.Configuration["ReverseProxy:TrustedNetwork"];
+var useForwardedHeaders = !string.IsNullOrWhiteSpace(trustedProxyNetwork);
+if (useForwardedHeaders)
 {
-    o.ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor
-        | Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto;
-    o.KnownIPNetworks.Clear();
-    o.KnownProxies.Clear();
-});
+    if (!System.Net.IPNetwork.TryParse(trustedProxyNetwork!.Trim(), out var network))
+        throw new InvalidOperationException(
+            $"ReverseProxy:TrustedNetwork '{trustedProxyNetwork}' is not a valid CIDR (e.g. 172.28.0.0/16).");
+    builder.Services.Configure<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions>(o =>
+    {
+        o.ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor
+            | Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto;
+        o.KnownIPNetworks.Clear();
+        o.KnownProxies.Clear();
+        o.KnownIPNetworks.Add(network);
+        // read only the rightmost entry (appended by nginx); client-supplied entries to its left are ignored
+        o.ForwardLimit = 1;
+    });
+}
 
 builder.Services.AddRateLimiter(o =>
 {
@@ -125,7 +137,8 @@ if (app.Environment.IsDevelopment())
         .AddPreferredSecuritySchemes("Bearer")
     ).AllowAnonymous();
 }
-app.UseForwardedHeaders();
+if (useForwardedHeaders)
+    app.UseForwardedHeaders();
 app.UseCors();
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseAuthentication();
