@@ -44,7 +44,9 @@ var trustedProxyNetwork = builder.Configuration["ReverseProxy:TrustedNetwork"];
 var useForwardedHeaders = !string.IsNullOrWhiteSpace(trustedProxyNetwork);
 if (useForwardedHeaders)
 {
-    var network = System.Net.IPNetwork.Parse(trustedProxyNetwork!.Trim());
+    if (!System.Net.IPNetwork.TryParse(trustedProxyNetwork!.Trim(), out var network))
+        throw new InvalidOperationException(
+            $"ReverseProxy:TrustedNetwork '{trustedProxyNetwork}' is not a valid CIDR (e.g. 172.28.0.0/16).");
     builder.Services.Configure<Microsoft.AspNetCore.Builder.ForwardedHeadersOptions>(o =>
     {
         o.ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor
@@ -52,6 +54,8 @@ if (useForwardedHeaders)
         o.KnownIPNetworks.Clear();
         o.KnownProxies.Clear();
         o.KnownIPNetworks.Add(network);
+        // read only the rightmost entry (appended by nginx); client-supplied entries to its left are ignored
+        o.ForwardLimit = 1;
     });
 }
 

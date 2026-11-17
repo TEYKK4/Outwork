@@ -60,6 +60,8 @@ See [CLAUDE.md](CLAUDE.md) for the architecture rules and conventions.
 
 EF Core migrations are applied automatically when the API starts.
 
+Dev and prod compose share the `outwork` network name, but prod pins its subnet (`172.28.0.0/16`) so the API can trust nginx's `X-Forwarded-For`. When switching between them, run `docker compose down` (or `docker compose -f docker-compose.dev.yml down`) first so the network is recreated. Volumes are kept.
+
 ## API
 
 All endpoints live under `/api/{resource}` and require a JWT, except `/api/auth/*`.
