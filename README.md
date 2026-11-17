@@ -47,7 +47,7 @@ See [CLAUDE.md](CLAUDE.md) for the architecture rules and conventions.
 
    | Service | URL |
    |---|---|
-   | Client | http://localhost:5173 |
+   | Client (nginx build, no hot reload) | http://localhost:5173 |
    | API | http://localhost:5000 |
    | PostgreSQL | localhost:5432 |
 
@@ -76,8 +76,16 @@ Errors are returned as `{ "error": "message" }`.
 
 ## Running locally without Docker
 
+Start PostgreSQL (or point at your own instance):
+
 ```bash
-dotnet run --project Outwork.API
+docker compose -f docker-compose.dev.yml up -d db
+```
+
+Run the API on port 5000, where the Vite proxy expects it:
+
+```bash
+dotnet run --project Outwork.API --urls http://localhost:5000
 ```
 
 ```bash
