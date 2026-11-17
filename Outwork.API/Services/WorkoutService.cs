@@ -9,6 +9,9 @@ namespace Outwork.API.Services;
 
 public class WorkoutService
 {
+    public const int MaxPage = 10_000;
+    public const int MaxPageSize = 50;
+
     private readonly IWorkoutRepository _workoutRepo;
     private readonly IUserProfileRepository _profileRepo;
     private readonly IAiWorkoutGenerator _aiGenerator;
@@ -70,8 +73,9 @@ public class WorkoutService
 
     public async Task<List<WorkoutSummaryResponse>> GetHistoryAsync(Guid userId, int page, int pageSize, CancellationToken ct = default)
     {
-        page = Math.Max(page, 1);
-        pageSize = Math.Clamp(pageSize, 1, 50);
+        // upper bound keeps (page - 1) * pageSize from overflowing into a negative OFFSET
+        page = Math.Clamp(page, 1, MaxPage);
+        pageSize = Math.Clamp(pageSize, 1, MaxPageSize);
 
         var workouts = await _workoutRepo.GetByUserIdAsync(userId, page, pageSize, ct);
         return workouts.Select(w =>
