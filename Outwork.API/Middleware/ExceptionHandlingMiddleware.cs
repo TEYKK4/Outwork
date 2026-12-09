@@ -21,6 +21,11 @@ public class ExceptionHandlingMiddleware
             context.Response.StatusCode = 400;
             await context.Response.WriteAsJsonAsync(new { error = ex.Message });
         }
+        catch (RateLimitExceededException ex)
+        {
+            context.Response.StatusCode = 429;
+            await context.Response.WriteAsJsonAsync(new { error = ex.Message });
+        }
         catch (AiUnavailableException ex)
         {
             _logger.LogWarning(ex, "AI provider unavailable");

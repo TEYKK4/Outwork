@@ -16,19 +16,22 @@ public class WorkoutService
     private readonly IAiWorkoutGenerator _aiGenerator;
     private readonly IWorkoutValidator _validator;
     private readonly IWorkoutResponseParser _parser;
+    private readonly IGenerationAttemptLimiter _attemptLimiter;
 
     public WorkoutService(
         IWorkoutRepository workoutRepo,
         IUserProfileRepository profileRepo,
         IAiWorkoutGenerator aiGenerator,
         IWorkoutValidator validator,
-        IWorkoutResponseParser parser)
+        IWorkoutResponseParser parser,
+        IGenerationAttemptLimiter attemptLimiter)
     {
         _workoutRepo = workoutRepo;
         _profileRepo = profileRepo;
         _aiGenerator = aiGenerator;
         _validator = validator;
         _parser = parser;
+        _attemptLimiter = attemptLimiter;
     }
 
     public async Task<WorkoutResponse> GenerateAsync(Guid userId, string? message = null, Guid? basePlanId = null, CancellationToken ct = default)
@@ -39,7 +42,7 @@ public class WorkoutService
         const int dailyLimit = 5;
         var todayCount = await _workoutRepo.CountTodayAsync(userId, ct);
         if (todayCount >= dailyLimit)
-            throw new DomainException($"Daily limit reached. You can generate up to {dailyLimit} workouts per day.");
+            throw new RateLimitExceededException($"Daily limit reached. You can generate up to {dailyLimit} workouts per day.");
 
         var latest = await _workoutRepo.GetLatestWithFeedbackAsync(userId, ct);
 
@@ -50,11 +53,21 @@ public class WorkoutService
             basePlanJson = baseWorkout?.PlanJson;
         }
 
+        // failed AI answers do not use the plan quota above, so attempts have their own daily cap;
+        // counted right before the call, so a database error earlier does not use an attempt
+        if (!_attemptLimiter.TryRecordAttempt(userId))
+            throw new RateLimitExceededException("Too many generation attempts today. Try again tomorrow.");
+
         var (planJson, promptUsed) = await _aiGenerator.GenerateAsync(profile, latest?.Feedback, message, basePlanJson, ct);
 
         // checked here, not in the generator, so every IAiWorkoutGenerator implementation gets the same guarantee
         var plan = _parser.ParseGenerated(planJson);
         var safePlan = _validator.Validate(plan, profile.HealthIssues);
+
+        // a plan the safety filter emptied is useless to the user, so it is not saved and the daily quota stays
+        if (safePlan.Days.All(d => d.Exercises.Count == 0))
+            throw new InvalidAiResponseException(
+                "The generated plan had no exercises that are safe for your health issues. Try again or rephrase your request.");
 
         var safeJson = JsonSerializer.Serialize(safePlan);
         var workout = new Workout(userId, safeJson, promptUsed);

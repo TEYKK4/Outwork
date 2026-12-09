@@ -20,12 +20,17 @@ public class WorkoutServiceTests
     private readonly Mock<IUserProfileRepository> _profileRepo = new();
     private readonly Mock<IAiWorkoutGenerator> _ai = new();
     private readonly Mock<IWorkoutValidator> _validator = new();
+    private readonly Mock<IGenerationAttemptLimiter> _attempts = new();
     private readonly WorkoutService _service;
 
     public WorkoutServiceTests()
     {
         _service = new WorkoutService(
-            _workoutRepo.Object, _profileRepo.Object, _ai.Object, _validator.Object, new WorkoutResponseParser());
+            _workoutRepo.Object, _profileRepo.Object, _ai.Object, _validator.Object, new WorkoutResponseParser(),
+            _attempts.Object);
+
+        // by default the user still has generation attempts left today
+        _attempts.Setup(a => a.TryRecordAttempt(It.IsAny<Guid>())).Returns(true);
 
         // by default the validator passes the plan through unchanged
         _validator
@@ -74,7 +79,7 @@ public class WorkoutServiceTests
 
         var act = () => _service.GenerateAsync(UserId);
 
-        await act.Should().ThrowAsync<DomainException>().WithMessage("Daily limit reached*");
+        await act.Should().ThrowAsync<RateLimitExceededException>().WithMessage("Daily limit reached*");
         _ai.VerifyNoOtherCalls();
         _workoutRepo.Verify(r => r.CreateAsync(It.IsAny<Workout>(), It.IsAny<CancellationToken>()), Times.Never);
     }
@@ -180,6 +185,47 @@ public class WorkoutServiceTests
         var act = () => _service.GenerateAsync(UserId);
 
         await act.Should().ThrowAsync<InvalidAiResponseException>();
+        _workoutRepo.Verify(r => r.CreateAsync(It.IsAny<Workout>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task GenerateAsync_AttemptLimitReached_ThrowsWithoutCallingAi()
+    {
+        SetupProfile(CreateProfile());
+        _attempts.Setup(a => a.TryRecordAttempt(UserId)).Returns(false);
+
+        var act = () => _service.GenerateAsync(UserId);
+
+        await act.Should().ThrowAsync<RateLimitExceededException>().WithMessage("Too many generation attempts*");
+        _ai.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task GenerateAsync_PlanQuotaReached_DoesNotUseAttempt()
+    {
+        SetupProfile(CreateProfile());
+        _workoutRepo.Setup(r => r.CountTodayAsync(UserId, It.IsAny<CancellationToken>())).ReturnsAsync(5);
+
+        var act = () => _service.GenerateAsync(UserId);
+
+        await act.Should().ThrowAsync<RateLimitExceededException>().WithMessage("Daily limit reached*");
+        _attempts.Verify(a => a.TryRecordAttempt(It.IsAny<Guid>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task GenerateAsync_FilterRemovesAllExercises_ThrowsAndDoesNotSave()
+    {
+        SetupProfile(CreateProfile("knee pain"));
+        SetupAiReturns(PlanJson("Legs", "Back Squat", "Lunge"));
+        _validator.Setup(v => v.Validate(It.IsAny<WorkoutPlan>(), "knee pain")).Returns(new WorkoutPlan
+        {
+            PlanName = "Legs",
+            Days = [new WorkoutDay { DayNumber = 1, Focus = "Legs", Exercises = [] }]
+        });
+
+        var act = () => _service.GenerateAsync(UserId);
+
+        await act.Should().ThrowAsync<InvalidAiResponseException>().WithMessage("*no exercises that are safe*");
         _workoutRepo.Verify(r => r.CreateAsync(It.IsAny<Workout>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 

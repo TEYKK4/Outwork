@@ -57,6 +57,16 @@ public class AiWorkoutGenerator : IAiWorkoutGenerator, IAsyncDisposable
             throw new AiUnavailableException("AI service timed out. Try again later.", ex);
         }
 
+        // The provider refused the prompt itself (the user's message or health notes); retrying the same
+        // text will not help, so this is the user's input to change (400), not a provider failure (502).
+        var blockReason = response.PromptFeedback?.BlockReason;
+        if (blockReason is not null && !blockReason.Equals(BlockedReason.BlockedReasonUnspecified))
+        {
+            _logger.LogWarning("AI blocked the prompt. BlockReason: {BlockReason}", blockReason);
+            throw new DomainException(
+                "The AI provider refused this request. Rephrase your message or health notes and try again.");
+        }
+
         var content = response.Text;
         if (string.IsNullOrWhiteSpace(content))
         {

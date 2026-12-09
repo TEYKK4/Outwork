@@ -77,9 +77,9 @@ public class WorkoutSafetyValidatorTests
     }
 
     [Fact]
-    public void Validate_WristIssue_RemovesPushUpSpellingVariants()
+    public void Validate_WristIssue_RemovesPushUpAndPressUpVariants()
     {
-        var plan = PlanWith("Push-up", "Push Up", "Pushups", "Incline Push-Ups", "Plank");
+        var plan = PlanWith("Push-up", "Push Up", "Pushups", "Incline Push-Ups", "Press-ups", "Plank");
 
         var result = _validator.Validate(plan, "wrist pain");
 
@@ -94,5 +94,75 @@ public class WorkoutSafetyValidatorTests
         var result = _validator.Validate(plan, "neck pain");
 
         result.Days[0].Exercises.Select(e => e.Name).Should().Equal("Face Pull");
+    }
+
+    [Fact]
+    public void Validate_NeckIssue_RemovesHyphenatedAndPossessiveVariants()
+    {
+        var plan = PlanWith("Behind-the-Neck Press", "Behind Neck Press", "Wrestler's Bridge", "Face Pull");
+
+        var result = _validator.Validate(plan, "neck pain");
+
+        result.Days[0].Exercises.Select(e => e.Name).Should().Equal("Face Pull");
+    }
+
+    [Theory]
+    [InlineData("Thanks for the feedback")]
+    [InlineData("heartburn")]
+    [InlineData("bottleneck at work, backpack straps")]
+    [InlineData("background in sports, wears a necklace and a wristwatch")]
+    public void Validate_IssueWordInsideAnotherWord_KeepsAllExercises(string issues)
+    {
+        var plan = PlanWith("Deadlift", "Burpee", "Shrug");
+
+        var result = _validator.Validate(plan, issues);
+
+        result.Days[0].Exercises.Should().HaveCount(3);
+    }
+
+    [Theory]
+    [InlineData("torn ACL", "Back Squat")]
+    [InlineData("lumbar disc hernia", "Deadlift")]
+    [InlineData("rotator cuff injury", "Overhead Press")]
+    [InlineData("carpal tunnel", "Push-up")]
+    [InlineData("cardiac arrhythmia", "Burpee")]
+    [InlineData("cervical spondylosis", "Shrug")]
+    [InlineData("sore knees", "Walking Lunge")]
+    [InlineData("backache", "Deadlift")]
+    [InlineData("lowerback strain", "Deadlift")]
+    [InlineData("lower-back strain", "Deadlift")]
+    [InlineData("kneecap pain", "Back Squat")]
+    [InlineData("irregular heartbeat", "Burpee")]
+    [InlineData("angina", "Sprint Intervals")]
+    [InlineData("tachycardia", "Burpee")]
+    [InlineData("AFib, has a pacemaker", "Tabata Circuit")]
+    public void Validate_IssueSynonymOrPlural_AppliesRestriction(string issues, string unsafeExercise)
+    {
+        var plan = PlanWith(unsafeExercise, "Plank");
+
+        var result = _validator.Validate(plan, issues);
+
+        result.Days[0].Exercises.Select(e => e.Name).Should().Equal("Plank");
+    }
+
+    // Known limitation: negation is not parsed, so the filter stays conservative and still restricts.
+    [Fact]
+    public void Validate_NegatedIssue_StillRestricts()
+    {
+        var plan = PlanWith("Back Squat", "Plank");
+
+        var result = _validator.Validate(plan, "no knee problems");
+
+        result.Days[0].Exercises.Select(e => e.Name).Should().Equal("Plank");
+    }
+
+    [Fact]
+    public void Validate_ShoulderIssue_RemovesCommonPressNames()
+    {
+        var plan = PlanWith("Dumbbell Shoulder Press", "Push Press", "Behind Neck Press", "Behind-the-Neck Press", "Lateral Raise");
+
+        var result = _validator.Validate(plan, "shoulder injury");
+
+        result.Days[0].Exercises.Select(e => e.Name).Should().Equal("Lateral Raise");
     }
 }

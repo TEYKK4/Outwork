@@ -10,11 +10,12 @@ import type { WorkoutPlan, WizardData } from '@/types/plan';
 
 function extractApiError(err: unknown): string {
   if (axios.isAxiosError(err)) {
+    // the API explains every error, including both 429 cases (per minute and per day)
+    const msg = (err.response?.data as { error?: string })?.error;
+    if (msg) return msg;
     if (err.response?.status === 429) {
       return 'Too many requests. Please wait before trying again.';
     }
-    const msg = (err.response?.data as { error?: string })?.error;
-    if (msg) return msg;
   }
   return 'Something went wrong. Please try again.';
 }

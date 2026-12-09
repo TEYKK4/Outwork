@@ -79,8 +79,9 @@ builder.Services.AddRateLimiter(o =>
                 QueueLimit = 0
             }));
 
-    // anti-spam guard only: it counts every attempt, including 503s from the AI provider,
-    // so the window is short; the real quota (successful plans per day) lives in WorkoutService
+    // anti-spam guard only: a short window per user; the daily caps (saved plans and AI attempts)
+    // live in WorkoutService, because in-memory windows here are dropped when a user goes idle
+    var generatePerMinute = builder.Configuration.GetValue("RateLimiting:GeneratePerMinute", 5);
     o.AddPolicy<string>("ai-generate", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
             httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier)
@@ -88,12 +89,20 @@ builder.Services.AddRateLimiter(o =>
                 ?? "anon",
             _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 5,
+                PermitLimit = generatePerMinute,
                 Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0
             }));
 
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    // same { "error": ... } shape as every other error, plus Retry-After when the limiter knows it
+    o.OnRejected = async (rejected, ct) =>
+    {
+        if (rejected.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+            rejected.HttpContext.Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString();
+        await rejected.HttpContext.Response.WriteAsJsonAsync(
+            new { error = "Too many requests. Please wait a minute and try again." }, ct);
+    };
 });
 
 var corsOrigin = builder.Configuration["Cors:Origin"];

@@ -34,6 +34,15 @@ public class ExceptionHandlingMiddlewareTests
     }
 
     [Fact]
+    public async Task InvokeAsync_RateLimitExceededException_Returns429WithMessage()
+    {
+        var (status, error) = await InvokeThrowing(new RateLimitExceededException("Too many generation attempts today."));
+
+        status.Should().Be(429);
+        error.Should().Be("Too many generation attempts today.");
+    }
+
+    [Fact]
     public async Task InvokeAsync_AiUnavailableException_Returns503WithMessage()
     {
         var (status, error) = await InvokeThrowing(new AiUnavailableException("AI service timed out."));

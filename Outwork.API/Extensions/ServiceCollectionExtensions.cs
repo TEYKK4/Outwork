@@ -3,6 +3,7 @@ using Outwork.API.Domain.Interfaces;
 using Outwork.API.Infrastructure.AI;
 using Outwork.API.Infrastructure.Auth;
 using Outwork.API.Infrastructure.Data;
+using Outwork.API.Infrastructure.RateLimiting;
 using Outwork.API.Infrastructure.Repositories;
 using Outwork.API.Infrastructure.Settings;
 using Outwork.API.Services;
@@ -39,6 +40,9 @@ public static class ServiceCollectionExtensions
         services.AddSingleton<PromptBuilder>();
         services.AddSingleton<IWorkoutResponseParser, WorkoutResponseParser>();
         services.AddSingleton<IWorkoutValidator, WorkoutSafetyValidator>();
+        // every attempt counts, including ones that end in 502/503 and do not use the saved-plan quota
+        services.AddSingleton<IGenerationAttemptLimiter>(_ => new GenerationAttemptLimiter(
+            config.GetValue("RateLimiting:GenerateAttemptsPerDay", 30), TimeProvider.System));
 
         // Services
         services.AddScoped<AuthService>();
