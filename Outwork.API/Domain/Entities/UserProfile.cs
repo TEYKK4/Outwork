@@ -1,4 +1,5 @@
 using Outwork.API.Domain.Enums;
+using Outwork.API.Domain.Exceptions;
 using Outwork.API.Domain.ValueObjects;
 
 namespace Outwork.API.Domain.Entities;
@@ -24,6 +25,7 @@ public class UserProfile
         FitnessLevel level, FitnessGoal goal, Equipment equipment, int workoutsPerWeek,
         string healthIssues, string notes)
     {
+        EnsureValidFrequency(workoutsPerWeek);
         UserId = userId;
         FirstName = firstName;
         LastName = lastName;
@@ -39,6 +41,7 @@ public class UserProfile
     public void Update(string firstName, string lastName, BodyMetrics metrics, FitnessLevel level,
         FitnessGoal goal, Equipment equipment, int workoutsPerWeek, string healthIssues, string notes)
     {
+        EnsureValidFrequency(workoutsPerWeek);
         FirstName = firstName;
         LastName = lastName;
         Metrics = metrics;
@@ -49,5 +52,11 @@ public class UserProfile
         HealthIssues = healthIssues;
         Notes = notes;
         UpdatedAt = DateTime.UtcNow;
+    }
+
+    private static void EnsureValidFrequency(int workoutsPerWeek)
+    {
+        if (workoutsPerWeek < 1 || workoutsPerWeek > 7)
+            throw new DomainException("Workouts per week must be between 1 and 7.");
     }
 }

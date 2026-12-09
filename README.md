@@ -34,7 +34,7 @@ See [CLAUDE.md](CLAUDE.md) for the architecture rules and conventions.
    cp .env.example .env
    ```
 
-   At minimum, set `POSTGRES_PASSWORD`, `JWT_SECRET` (a long random string) and `AI_API_KEY` (a Gemini key from https://aistudio.google.com/apikey). Never commit `.env`.
+   At minimum, set `POSTGRES_PASSWORD`, `JWT_SECRET` (a random string of at least 32 bytes; production refuses to start with a shorter or placeholder value) and `AI_API_KEY` (a Gemini key from https://aistudio.google.com/apikey). Never commit `.env`.
 
 2. Start everything.
 

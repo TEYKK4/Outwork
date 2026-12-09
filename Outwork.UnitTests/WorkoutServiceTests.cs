@@ -37,10 +37,12 @@ public class WorkoutServiceTests
         UserId, "John", "Doe", new BodyMetrics(180, 80, 30, "male"),
         FitnessLevel.Beginner, FitnessGoal.MuscleGain, Equipment.Dumbbells, 3, healthIssues, "");
 
+    // a generated plan needs at least one exercise, so "Plank" stands in when a test names none
     private static string PlanJson(string name = "Plan", params string[] exercises) => JsonSerializer.Serialize(new WorkoutPlan
     {
         PlanName = name,
-        Days = [new WorkoutDay { DayNumber = 1, Focus = "Full body", Exercises = exercises.Select(e => new Exercise { Name = e }).ToList() }]
+        Days = [new WorkoutDay { DayNumber = 1, Focus = "Full body",
+            Exercises = (exercises.Length > 0 ? exercises : ["Plank"]).Select(e => new Exercise { Name = e }).ToList() }]
     });
 
     private void SetupProfile(UserProfile? profile) =>
@@ -87,6 +89,21 @@ public class WorkoutServiceTests
         await _service.GenerateAsync(UserId);
 
         _workoutRepo.Verify(r => r.CreateAsync(It.IsAny<Workout>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task GenerateAsync_AiUnavailable_ThrowsAndDoesNotUseDailyQuota()
+    {
+        SetupProfile(CreateProfile());
+        _ai.Setup(a => a.GenerateAsync(It.IsAny<UserProfile>(), It.IsAny<FeedbackRating?>(), It.IsAny<string?>(),
+                It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new AiUnavailableException("AI service is unavailable."));
+
+        var act = () => _service.GenerateAsync(UserId);
+
+        // the daily quota counts saved plans, so a failed call must not save one
+        await act.Should().ThrowAsync<AiUnavailableException>();
+        _workoutRepo.Verify(r => r.CreateAsync(It.IsAny<Workout>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -162,7 +179,7 @@ public class WorkoutServiceTests
 
         var act = () => _service.GenerateAsync(UserId);
 
-        await act.Should().ThrowAsync<DomainException>();
+        await act.Should().ThrowAsync<InvalidAiResponseException>();
         _workoutRepo.Verify(r => r.CreateAsync(It.IsAny<Workout>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 

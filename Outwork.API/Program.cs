@@ -15,8 +15,14 @@ var builder = WebApplication.CreateBuilder(args);
 if (builder.Environment.IsProduction())
 {
     var jwtSecret = builder.Configuration["JWT:Secret"];
-    if (string.IsNullOrWhiteSpace(jwtSecret) || jwtSecret.StartsWith("change_me"))
+    // reject the placeholders from .env.example ("change-me-…") and older examples ("change_me…"),
+    // and keys shorter than the 256 bits HS256 needs (token signing would fail at the first login)
+    if (string.IsNullOrWhiteSpace(jwtSecret)
+        || jwtSecret.StartsWith("change_me", StringComparison.OrdinalIgnoreCase)
+        || jwtSecret.StartsWith("change-me", StringComparison.OrdinalIgnoreCase))
         throw new InvalidOperationException("JWT:Secret is not configured. Set a strong secret before deploying.");
+    if (Encoding.UTF8.GetByteCount(jwtSecret) < 32)
+        throw new InvalidOperationException("JWT:Secret is too short. Use at least 32 bytes (256 bits) for HS256.");
 }
 
 builder.Services.AddApplicationServices(builder.Configuration);
@@ -73,6 +79,8 @@ builder.Services.AddRateLimiter(o =>
                 QueueLimit = 0
             }));
 
+    // anti-spam guard only: it counts every attempt, including 503s from the AI provider,
+    // so the window is short; the real quota (successful plans per day) lives in WorkoutService
     o.AddPolicy<string>("ai-generate", httpContext =>
         RateLimitPartition.GetFixedWindowLimiter(
             httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier)
@@ -80,8 +88,8 @@ builder.Services.AddRateLimiter(o =>
                 ?? "anon",
             _ => new FixedWindowRateLimiterOptions
             {
-                PermitLimit = 10,
-                Window = TimeSpan.FromHours(1),
+                PermitLimit = 5,
+                Window = TimeSpan.FromMinutes(1),
                 QueueLimit = 0
             }));
 

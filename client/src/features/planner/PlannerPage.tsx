@@ -14,7 +14,8 @@ export function PlannerPage() {
   const defaultValues: WizardData = {
     goal: profile?.goal ?? 'MuscleGain',
     level: profile?.level ?? 'Beginner',
-    workoutsPerWeek: profile?.workoutsPerWeek ?? 3,
+    // || also replaces 0, which older profiles stored before the 1–7 rule
+    workoutsPerWeek: profile?.workoutsPerWeek || 3,
     equipmentOverride: profile?.availableEquipment ?? [],
     sessionNotes: '',
   };

@@ -27,6 +27,20 @@ public class ExceptionHandlingMiddleware
             context.Response.StatusCode = 503;
             await context.Response.WriteAsJsonAsync(new { error = ex.Message });
         }
+        catch (InvalidAiResponseException ex)
+        {
+            _logger.LogWarning(ex, "AI provider returned an unusable response");
+            context.Response.StatusCode = 502;
+            await context.Response.WriteAsJsonAsync(new { error = ex.Message });
+        }
+        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
+        {
+            // the client (or the reverse proxy) closed the connection; nobody is left to answer,
+            // but 499 keeps aborted requests apart from successful ones in the logs
+            _logger.LogInformation("Request aborted by the client");
+            if (!context.Response.HasStarted)
+                context.Response.StatusCode = 499;
+        }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Unhandled exception");

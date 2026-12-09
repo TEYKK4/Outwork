@@ -65,4 +65,34 @@ public class WorkoutSafetyValidatorTests
 
         result.Days[0].Exercises.Should().HaveCount(2);
     }
+
+    [Fact]
+    public void Validate_HeartIssue_RemovesSingularAndPluralForms()
+    {
+        var plan = PlanWith("Burpee", "Burpees", "Box Jump", "Sprint Intervals", "Brisk Walk");
+
+        var result = _validator.Validate(plan, "heart condition");
+
+        result.Days[0].Exercises.Select(e => e.Name).Should().Equal("Brisk Walk");
+    }
+
+    [Fact]
+    public void Validate_WristIssue_RemovesPushUpSpellingVariants()
+    {
+        var plan = PlanWith("Push-up", "Push Up", "Pushups", "Incline Push-Ups", "Plank");
+
+        var result = _validator.Validate(plan, "wrist pain");
+
+        result.Days[0].Exercises.Select(e => e.Name).Should().Equal("Plank");
+    }
+
+    [Fact]
+    public void Validate_NeckIssue_RemovesSingularShrug()
+    {
+        var plan = PlanWith("Barbell Shrug", "Face Pull");
+
+        var result = _validator.Validate(plan, "neck pain");
+
+        result.Days[0].Exercises.Select(e => e.Name).Should().Equal("Face Pull");
+    }
 }

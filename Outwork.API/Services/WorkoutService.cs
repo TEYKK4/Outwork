@@ -3,7 +3,6 @@ using Outwork.API.Domain.Entities;
 using Outwork.API.Domain.Exceptions;
 using Outwork.API.Domain.Interfaces;
 using Outwork.API.DTOs.Workout;
-using Outwork.API.Infrastructure.AI;
 
 namespace Outwork.API.Services;
 
@@ -16,14 +15,14 @@ public class WorkoutService
     private readonly IUserProfileRepository _profileRepo;
     private readonly IAiWorkoutGenerator _aiGenerator;
     private readonly IWorkoutValidator _validator;
-    private readonly WorkoutResponseParser _parser;
+    private readonly IWorkoutResponseParser _parser;
 
     public WorkoutService(
         IWorkoutRepository workoutRepo,
         IUserProfileRepository profileRepo,
         IAiWorkoutGenerator aiGenerator,
         IWorkoutValidator validator,
-        WorkoutResponseParser parser)
+        IWorkoutResponseParser parser)
     {
         _workoutRepo = workoutRepo;
         _profileRepo = profileRepo;
@@ -53,7 +52,8 @@ public class WorkoutService
 
         var (planJson, promptUsed) = await _aiGenerator.GenerateAsync(profile, latest?.Feedback, message, basePlanJson, ct);
 
-        var plan = _parser.Parse(planJson);
+        // checked here, not in the generator, so every IAiWorkoutGenerator implementation gets the same guarantee
+        var plan = _parser.ParseGenerated(planJson);
         var safePlan = _validator.Validate(plan, profile.HealthIssues);
 
         var safeJson = JsonSerializer.Serialize(safePlan);

@@ -14,17 +14,16 @@ public class AiWorkoutGenerator : IAiWorkoutGenerator, IAsyncDisposable
 {
     private readonly Client _client;
     private readonly PromptBuilder _promptBuilder;
-    private readonly WorkoutResponseParser _parser;
     private readonly string _model;
     private readonly ILogger<AiWorkoutGenerator> _logger;
 
-    public AiWorkoutGenerator(PromptBuilder promptBuilder, WorkoutResponseParser parser,
+    public AiWorkoutGenerator(PromptBuilder promptBuilder,
         IOptions<AiSettings> settings, ILogger<AiWorkoutGenerator> logger)
     {
         _logger = logger;
-        _client = new Client(apiKey: settings.Value.ApiKey);
+        _client = new Client(apiKey: settings.Value.ApiKey,
+            httpOptions: new HttpOptions { Timeout = settings.Value.TimeoutSeconds * 1000 });
         _promptBuilder = promptBuilder;
-        _parser = parser;
         _model = settings.Value.Model;
     }
 
@@ -52,6 +51,11 @@ public class AiWorkoutGenerator : IAiWorkoutGenerator, IAsyncDisposable
         {
             throw new AiUnavailableException("AI service is unavailable. Try again later.", ex);
         }
+        catch (OperationCanceledException ex) when (!ct.IsCancellationRequested)
+        {
+            // HttpClient reports its own timeout as a cancellation the caller did not request.
+            throw new AiUnavailableException("AI service timed out. Try again later.", ex);
+        }
 
         var content = response.Text;
         if (string.IsNullOrWhiteSpace(content))
@@ -60,10 +64,15 @@ public class AiWorkoutGenerator : IAiWorkoutGenerator, IAsyncDisposable
                 "AI returned no text. BlockReason: {BlockReason}, FinishReason: {FinishReason}",
                 response.PromptFeedback?.BlockReason,
                 response.Candidates?.FirstOrDefault()?.FinishReason);
-            throw new DomainException("AI returned an empty or blocked response.");
+            throw new InvalidAiResponseException("AI returned an empty or blocked response. Try again.");
         }
 
-        _parser.Parse(content);  // validate it parses
+        // A plan cut off by the token limit looks like invalid JSON later; log the reason to tell them apart.
+        var finishReason = response.Candidates?.FirstOrDefault()?.FinishReason;
+        if (finishReason is not null && !finishReason.Equals(FinishReason.Stop))
+            _logger.LogWarning("AI finished with {FinishReason}; response length {Length}", finishReason, content.Length);
+
+        // The caller checks that the text is a usable plan (IWorkoutResponseParser.ParseGenerated).
 
         return (content, prompt);
     }

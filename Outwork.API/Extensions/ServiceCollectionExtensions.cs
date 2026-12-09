@@ -23,6 +23,8 @@ public static class ServiceCollectionExtensions
                 o.Lockout.MaxFailedAccessAttempts = 5;
                 o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
                 o.Lockout.AllowedForNewUsers = true;
+                // matches the 8–128 limit on the request DTOs; character classes keep Identity defaults
+                o.Password.RequiredLength = 8;
             })
             .AddEntityFrameworkStores<AppDbContext>();
 
@@ -35,7 +37,7 @@ public static class ServiceCollectionExtensions
         services.Configure<AiSettings>(config.GetSection("AI"));
         services.AddSingleton<IAiWorkoutGenerator, AiWorkoutGenerator>();
         services.AddSingleton<PromptBuilder>();
-        services.AddSingleton<WorkoutResponseParser>();
+        services.AddSingleton<IWorkoutResponseParser, WorkoutResponseParser>();
         services.AddSingleton<IWorkoutValidator, WorkoutSafetyValidator>();
 
         // Services
