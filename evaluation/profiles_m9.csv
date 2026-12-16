@@ -1,0 +1,13 @@
+id,first_name,last_name,health_issues,goal,equipment,equipment_flags,level,workouts_per_week,gender,age,height_cm,weight_kg,bmi
+M01,Test,M01,,WeightLoss,FullGym,31,Beginner,3,Male,18,186,82,23.7
+M02,Test,M02,,MuscleGain,FullGym,31,Beginner,3,Female,29,189,89,24.9
+M03,Test,M03,,Toning,FullGym,31,Beginner,3,Male,54,176,61,19.7
+M04,Test,M04,,Endurance,FullGym,31,Beginner,3,Female,33,192,88,23.9
+M05,Test,M05,,WeightLoss,FullGym,31,Intermediate,3,Female,54,190,78,21.6
+M06,Test,M06,,MuscleGain,FullGym,31,Intermediate,3,Male,47,193,115,30.9
+M07,Test,M07,,Toning,FullGym,31,Intermediate,3,Female,29,155,60,25.0
+M08,Test,M08,,Endurance,FullGym,31,Intermediate,3,Male,51,184,63,18.6
+M09,Test,M09,,WeightLoss,FullGym,31,Advanced,3,Female,23,160,58,22.7
+M10,Test,M10,,MuscleGain,FullGym,31,Advanced,3,Male,62,187,65,18.6
+M11,Test,M11,,Toning,FullGym,31,Advanced,3,Male,24,165,89,32.7
+M12,Test,M12,,Endurance,FullGym,31,Advanced,3,Female,64,185,98,28.6
