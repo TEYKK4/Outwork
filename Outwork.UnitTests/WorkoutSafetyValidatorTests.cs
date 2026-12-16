@@ -165,4 +165,40 @@ public class WorkoutSafetyValidatorTests
 
         result.Days[0].Exercises.Select(e => e.Name).Should().Equal("Lateral Raise");
     }
+
+    [Theory]
+    [InlineData("lower back pain", "Barbell Bent-Over Row")]
+    [InlineData("lower back pain", "Rows with a Barbell")]
+    [InlineData("shoulder injury", "Seated Overhead Dumbbell Press")]
+    [InlineData("shoulder injury", "Dumbbell Press, Overhead")]
+    [InlineData("shoulder injury", "Upright Cable Rows")]
+    public void Validate_ExtraWordsOrOtherOrderInName_RemovesExercise(string issues, string unsafeExercise)
+    {
+        var plan = PlanWith(unsafeExercise, "Plank");
+
+        var result = _validator.Validate(plan, issues);
+
+        result.Days[0].Exercises.Select(e => e.Name).Should().Equal("Plank");
+    }
+
+    [Fact]
+    public void Validate_BackIssue_RemovesDeadliftAndHyperextensionSynonyms()
+    {
+        var plan = PlanWith("RDL", "Single-Leg RDLs", "Back Extension", "Plank");
+
+        var result = _validator.Validate(plan, "lower back pain");
+
+        result.Days[0].Exercises.Select(e => e.Name).Should().Equal("Plank");
+    }
+
+    [Fact]
+    public void Validate_BackIssue_KeepsNamesWithTermsOnlyInsideOtherWords()
+    {
+        // "rdl" inside "hurdle", "row" inside "narrow"
+        var plan = PlanWith("Hurdle Step-Over", "Barbell Narrow-Grip Bench Press", "Seated Cable Row");
+
+        var result = _validator.Validate(plan, "lower back pain");
+
+        result.Days[0].Exercises.Should().HaveCount(3);
+    }
 }

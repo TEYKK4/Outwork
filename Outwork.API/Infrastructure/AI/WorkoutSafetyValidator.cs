@@ -13,12 +13,13 @@ public class WorkoutSafetyValidator : IWorkoutValidator
     // The synonym list is deliberately small; other medical terms are a known gap measured in the evaluation.
     // Negation is not understood: "no knee problems" still restricts knee exercises, which errs on the safe side.
     // Exercise terms are singular: a term matches its plural ("burpee" → "Burpees"), not the other way round.
+    // The words of a term may stand apart and in any order ("overhead press" → "Seated Overhead Dumbbell Press").
     private static readonly (string Condition, Regex Issue, string[] Banned)[] Rules =
     [
         ("knee",     new(@"\bknee|\b(acl|mcl)\b|\bmenisc", IssueOptions),
                      ["squat", "lunge", "leg press", "jump", "box jump", "pistol"]),
         ("back",     new(@"\b(lower|upper)?back(?!pack|ground)|\bspin(e|al)\b|\blumbar", IssueOptions),
-                     ["deadlift", "good morning", "barbell row", "hyperextension"]),
+                     ["deadlift", "rdl", "good morning", "barbell row", "hyperextension", "back extension"]),
         ("shoulder", new(@"\bshoulder|\brotator cuff", IssueOptions),
                      ["overhead press", "military press", "shoulder press", "push press", "upright row",
                       "arnold press", "behind neck", "behind the neck"]),
@@ -30,6 +31,8 @@ public class WorkoutSafetyValidator : IWorkoutValidator
                      ["shrug", "behind neck", "behind the neck", "wrestler", "neck bridge"]),
     ];
 
+    private static readonly Regex NonWord = new(@"[^\p{L}\p{Nd}]+", RegexOptions.Compiled);
+
     public WorkoutPlan Validate(WorkoutPlan plan, string healthIssues)
     {
         if (string.IsNullOrWhiteSpace(healthIssues)) return plan;
@@ -37,17 +40,27 @@ public class WorkoutSafetyValidator : IWorkoutValidator
         var banned = Rules
             .Where(rule => rule.Issue.IsMatch(healthIssues))
             .SelectMany(rule => rule.Banned)
-            .Select(Normalize)
             .ToHashSet();
 
         var safeDays = plan.Days.Select(day => day with
         {
             Exercises = day.Exercises
-                .Where(e => !banned.Any(b => Normalize(e.Name ?? string.Empty).Contains(b)))
+                .Where(e => !IsBanned(e.Name ?? string.Empty, banned))
                 .ToList()
         }).ToList();
 
         return plan with { Days = safeDays };
+    }
+
+    private static bool IsBanned(string name, IEnumerable<string> banned)
+    {
+        var compactName = Normalize(name);
+        var nameWords = NonWord.Split(name.ToLowerInvariant());
+
+        return banned.Any(term =>
+            // Short abbreviations are compared as whole words only: "rdl" is also inside "hurdle".
+            (term.Length > 3 && compactName.Contains(Normalize(term)))
+            || term.Split(' ').All(word => nameWords.Any(n => n == word || n == word + "s" || n == word + "es")));
     }
 
     // Drops case, spaces, hyphens and apostrophes, so "Push Up", "Push-ups" and "Pushup" all compare as "pushup"
