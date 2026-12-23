@@ -10,5 +10,4 @@ export interface WorkoutSummary {
 
 export interface WorkoutHistoryResponse {
   items: WorkoutSummary[];
-  totalCount: number;
 }

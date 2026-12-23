@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/table';
 import { getHistory, getSession, setFeedback, deleteWorkout } from '@/api/workouts';
 import { cn } from '@/lib/utils';
-import type { FeedbackRating } from '@/types/workout';
+import type { FeedbackRating, WorkoutSummary } from '@/types/workout';
 import type { WorkoutResponse } from '@/types/plan';
 
 const FEEDBACK_LABELS: Record<FeedbackRating, string> = {
@@ -45,6 +45,18 @@ export function HistoryPage() {
     queryKey: ['history', { page, pageSize }],
     queryFn: () => getHistory({ page, pageSize }),
   });
+
+  // The API returns no total, so a full page is followed by a look at the next one.
+  const isFullPage = data?.items.length === pageSize;
+  const { data: nextData } = useQuery({
+    queryKey: ['history', { page: page + 1, pageSize }],
+    queryFn: () => getHistory({ page: page + 1, pageSize }),
+    enabled: isFullPage,
+  });
+  const hasNextPage = isFullPage && (nextData?.items.length ?? 0) > 0;
+
+  // Deleting the only plan on the last page leaves it empty: step back.
+  if (data?.items.length === 0 && page > 1) setPage(page - 1);
 
   const feedbackMutation = useMutation({
     mutationFn: ({ id, rating }: { id: string; rating: FeedbackRating }) =>
@@ -78,7 +90,6 @@ export function HistoryPage() {
   }
 
   const summaries = data?.items ?? [];
-  const totalPages = Math.ceil((data?.totalCount ?? 0) / pageSize);
 
   async function toggleExpand(id: string) {
     if (expandedId === id) {
@@ -90,6 +101,32 @@ export function HistoryPage() {
       const session = await getSession(id);
       setExpandedData((prev) => ({ ...prev, [id]: session }));
     }
+  }
+
+  function renderFeedback(summary: WorkoutSummary) {
+    return summary.feedback != null ? (
+      <Badge
+        variant="outline"
+        className={cn('text-xs', FEEDBACK_COLORS[summary.feedback as FeedbackRating])}
+      >
+        {FEEDBACK_LABELS[summary.feedback as FeedbackRating]}
+      </Badge>
+    ) : (
+      <div className="flex flex-wrap gap-1">
+        {([0, 1, 2] as FeedbackRating[]).map((rating) => (
+          <Button
+            key={rating}
+            variant="outline"
+            size="sm"
+            className="h-6 text-xs px-2 border-border hover:border-primary hover:text-primary"
+            disabled={feedbackMutation.isPending}
+            onClick={() => feedbackMutation.mutate({ id: summary.id, rating })}
+          >
+            {FEEDBACK_LABELS[rating]}
+          </Button>
+        ))}
+      </div>
+    );
   }
 
   return (
@@ -131,7 +168,7 @@ export function HistoryPage() {
                         <ChevronRight className="h-4 w-4 text-muted-foreground" />
                       )}
                     </TableCell>
-                    <TableCell className="text-sm font-medium">
+                    <TableCell className="text-sm font-medium whitespace-normal md:whitespace-nowrap">
                       {new Date(summary.generatedAt).toLocaleDateString('en-US', {
                         weekday: 'short',
                         month: 'short',
@@ -139,8 +176,12 @@ export function HistoryPage() {
                         year: 'numeric',
                       })}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="whitespace-normal md:whitespace-nowrap">
                       <span className="text-sm">{summary.planName}</span>
+                      {/* The feedback column does not fit on a phone, so it moves under the name. */}
+                      <div className="mt-2 md:hidden" onClick={(e) => e.stopPropagation()}>
+                        {renderFeedback(summary)}
+                      </div>
                     </TableCell>
                     <TableCell className="hidden sm:table-cell">
                       <Badge variant="outline" className="border-border font-mono text-xs">
@@ -148,29 +189,7 @@ export function HistoryPage() {
                       </Badge>
                     </TableCell>
                     <TableCell className="hidden md:table-cell" onClick={(e) => e.stopPropagation()}>
-                      {summary.feedback != null ? (
-                        <Badge
-                          variant="outline"
-                          className={cn('text-xs', FEEDBACK_COLORS[summary.feedback as FeedbackRating])}
-                        >
-                          {FEEDBACK_LABELS[summary.feedback as FeedbackRating]}
-                        </Badge>
-                      ) : (
-                        <div className="flex gap-1">
-                          {([0, 1, 2] as FeedbackRating[]).map((rating) => (
-                            <Button
-                              key={rating}
-                              variant="outline"
-                              size="sm"
-                              className="h-6 text-xs px-2 border-border hover:border-primary hover:text-primary"
-                              disabled={feedbackMutation.isPending}
-                              onClick={() => feedbackMutation.mutate({ id: summary.id, rating })}
-                            >
-                              {FEEDBACK_LABELS[rating]}
-                            </Button>
-                          ))}
-                        </div>
-                      )}
+                      {renderFeedback(summary)}
                     </TableCell>
                     <TableCell className="p-2 text-right" onClick={(e) => e.stopPropagation()}>
                       {deletePendingId === summary.id ? (
@@ -251,10 +270,10 @@ export function HistoryPage() {
           </Table>
 
           {/* Pagination */}
-          {totalPages > 1 && (
+          {(page > 1 || hasNextPage) && (
             <div className="flex items-center justify-between px-4 py-3 border-t border-border">
               <p className="text-xs text-muted-foreground">
-                Page {page} of {totalPages}
+                Page {page}
               </p>
               <div className="flex gap-2">
                 <button
@@ -265,8 +284,8 @@ export function HistoryPage() {
                   Previous
                 </button>
                 <button
-                  onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                  disabled={page === totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                  disabled={!hasNextPage}
                   className="text-xs px-3 py-1.5 rounded-md border border-border disabled:opacity-40 hover:border-primary hover:text-primary transition-colors"
                 >
                   Next

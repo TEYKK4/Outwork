@@ -9,8 +9,7 @@ export interface GetHistoryParams {
 
 export async function getHistory(params: GetHistoryParams = {}): Promise<WorkoutHistoryResponse> {
   const res = await apiClient.get<WorkoutSummary[]>('/api/workout', { params });
-  const items = res.data;
-  return { items, totalCount: items.length };
+  return { items: res.data };
 }
 
 export async function getSession(id: string): Promise<WorkoutResponse> {
