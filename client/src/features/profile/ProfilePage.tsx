@@ -27,6 +27,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Checkbox } from '@/components/ui/checkbox';
+import axios from 'axios';
 import { useProfile } from '@/hooks/useProfile';
 import { updateProfile, changePassword } from '@/api/profile';
 import { useProfileStore } from '@/store/profileStore';
@@ -138,7 +139,10 @@ export function ProfilePage() {
       toast.success('Password changed.');
       passwordForm.reset();
     },
-    onError: () => toast.error('Current password is incorrect.'),
+    onError: (err) => {
+      const message = axios.isAxiosError(err) ? err.response?.data?.error : undefined;
+      toast.error(message ?? 'Failed to change password.');
+    },
   });
 
   function onSaveMetrics(values: MetricsValues) {

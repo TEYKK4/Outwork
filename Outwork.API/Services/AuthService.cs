@@ -43,7 +43,12 @@ public class AuthService(UserManager<ApplicationUser> userManager, JwtTokenGener
             ?? throw new DomainException("User not found.");
 
         var result = await userManager.ChangePasswordAsync(user, request.CurrentPassword, request.NewPassword);
-        if (!result.Succeeded)
-            throw new DomainException("Current password is incorrect.");
+        if (result.Succeeded)
+            return;
+
+        // the new password can also be the problem, so only a mismatch blames the current one
+        throw new DomainException(result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.PasswordMismatch))
+            ? "Current password is incorrect."
+            : string.Join(", ", result.Errors.Select(e => e.Description)));
     }
 }
