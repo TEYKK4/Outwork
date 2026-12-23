@@ -1,4 +1,5 @@
 import type { FitnessGoal, FitnessLevel, EquipmentType } from './profile';
+import type { FeedbackRating } from './workout';
 
 export interface Exercise {
   name: string;
@@ -24,7 +25,7 @@ export interface WorkoutResponse {
   id: string;
   generatedAt: string;
   plan: WorkoutPlan;
-  feedback: number | null;
+  feedback: FeedbackRating | null;
 }
 
 export interface WizardData {

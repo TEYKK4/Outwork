@@ -22,15 +22,15 @@ import type { FeedbackRating, WorkoutSummary } from '@/types/workout';
 import type { WorkoutResponse } from '@/types/plan';
 
 const FEEDBACK_LABELS: Record<FeedbackRating, string> = {
-  0: 'Too Easy',
-  1: 'Just Right',
-  2: 'Too Hard',
+  TooEasy: 'Too Easy',
+  JustRight: 'Just Right',
+  TooHard: 'Too Hard',
 };
 
 const FEEDBACK_COLORS: Record<FeedbackRating, string> = {
-  0: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
-  1: 'bg-primary/20 text-primary border-primary/30',
-  2: 'bg-red-500/20 text-red-400 border-red-500/30',
+  TooEasy: 'bg-blue-500/20 text-blue-400 border-blue-500/30',
+  JustRight: 'bg-primary/20 text-primary border-primary/30',
+  TooHard: 'bg-red-500/20 text-red-400 border-red-500/30',
 };
 
 export function HistoryPage() {
@@ -107,13 +107,13 @@ export function HistoryPage() {
     return summary.feedback != null ? (
       <Badge
         variant="outline"
-        className={cn('text-xs', FEEDBACK_COLORS[summary.feedback as FeedbackRating])}
+        className={cn('text-xs', FEEDBACK_COLORS[summary.feedback])}
       >
-        {FEEDBACK_LABELS[summary.feedback as FeedbackRating]}
+        {FEEDBACK_LABELS[summary.feedback]}
       </Badge>
     ) : (
       <div className="flex flex-wrap gap-1">
-        {([0, 1, 2] as FeedbackRating[]).map((rating) => (
+        {(['TooEasy', 'JustRight', 'TooHard'] as const).map((rating) => (
           <Button
             key={rating}
             variant="outline"
