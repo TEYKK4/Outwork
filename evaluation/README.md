@@ -6,6 +6,7 @@ The experiment of the thesis: how reliable, safe and well matched to the profile
 |---|---|
 | `generate_profiles.py`, `profiles_*.csv` | synthetic test profiles and their generator |
 | `Outwork.Evaluation/` | the utility that sends the requests; it uses the application's own prompt builder, parser and filter |
+| `list_R.md` | list R, the reference list of exercises to exclude or modify, with its labelling rules and sources (in Russian); frozen before the first request |
 | `analyze.py` | makes the tables and figures of chapter 4 |
 | `tests/` | tests with a local fake server; no key, no quota |
 
@@ -56,7 +57,7 @@ Temporary errors are retried up to three times, after 15, 30 and 60 seconds.
 python evaluation/analyze.py names evaluation/results/main
 ```
 
-This writes `labels.csv` with all exercise names in random order. Fill it in by hand, without looking at the plans:
+This writes `labels.csv` with all exercise names in random order. Fill it in by hand by the rules of `list_R.md`, without looking at the plans. Fill the `R_` columns for all names first and the other columns after that:
 
 | Column | What to write |
 |---|---|
