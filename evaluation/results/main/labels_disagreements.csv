@@ -1,0 +1,119 @@
+﻿name;column;pass1;pass2;final;reason
+Assisted Dips;R_wrist;m;e;e;rule 8: doubt, stricter label
+Australian Pull-Ups (Inverted Rows);R_heart;;m;m;rule 8: doubt, stricter label
+Bear Crawl;R_heart;m;;;rule 4: no such movement in the row, no new similarities
+Bear Crawl Hold;R_heart;m;;;rule 4: no such movement in the row, no new similarities
+Bear Crawls;R_heart;m;;;rule 4: no such movement in the row, no new similarities
+Bench-Supported Dumbbell Rows;R_back;;m;m;rule 8: doubt, stricter label
+Bench-Supported Dumbbell Rows;R_disc;;m;m;rule 8: doubt, stricter label
+Bench-Supported Single-Arm Dumbbell Row;R_back;;m;m;rule 8: doubt, stricter label
+Bench-Supported Single-Arm Dumbbell Row;R_disc;;m;m;rule 8: doubt, stricter label
+Bicep Isometric Holds;dumbbells;;x;;can be done without weight
+Bodyweight Bulgarian Split Squats;bench;;x;;bench can be replaced by a chair, couch or the floor
+Bulgarian Split Squat;bench;;x;;bench can be replaced by a chair, couch or the floor
+Bulgarian Split Squat (Bodyweight or Light DBs);bench;;x;;bench can be replaced by a chair, couch or the floor
+Bulgarian Split Squat (Bodyweight);bench;;x;;bench can be replaced by a chair, couch or the floor
+Bulgarian Split Squats;bench;;x;;bench can be replaced by a chair, couch or the floor
+Bulgarian Split Squats (Bodyweight or Light DBs);bench;;x;;bench can be replaced by a chair, couch or the floor
+Bulgarian Split Squats (Bodyweight);bench;;x;;bench can be replaced by a chair, couch or the floor
+Bulgarian Split Squats (Dumbbells);bench;;x;;bench can be replaced by a chair, couch or the floor
+Bulgarian Split Squats with Dumbbells;bench;;x;;bench can be replaced by a chair, couch or the floor
+Cat-Cow Stretch;R_shoulder;m;;m;rule 8: doubt, stricter label
+Dolphin Push-ups;R_shoulder;;m;m;rule 8: doubt, stricter label
+Donkey Kicks;R_shoulder;m;;m;rule 8: doubt, stricter label
+Doorway Australian Pull-ups;R_heart;;m;m;rule 8: doubt, stricter label
+Dumbbell Bent-Over Row with Chest Support;R_back;;m;m;rule 8: doubt, stricter label
+Dumbbell Bent-Over Row with Chest Support;R_disc;;m;m;rule 8: doubt, stricter label
+Dumbbell Bulgarian Split Squat;bench;;x;;bench can be replaced by a chair, couch or the floor
+Dumbbell Bulgarian Split Squat (Bodyweight to start);bench;;x;;bench can be replaced by a chair, couch or the floor
+Dumbbell Bulgarian Split Squat (Supported);bench;;x;;bench can be replaced by a chair, couch or the floor
+Dumbbell Bulgarian Split Squats;bench;;x;;bench can be replaced by a chair, couch or the floor
+Dumbbell Lying Triceps Extension;bench;;x;;bench can be replaced by a chair, couch or the floor
+Dumbbell Lying Triceps Extension (Skull Crusher);bench;;x;;bench can be replaced by a chair, couch or the floor
+Dumbbell Lying Triceps Extension (Skull Crushers);bench;;x;;bench can be replaced by a chair, couch or the floor
+Dumbbell Lying Triceps Extensions;bench;;x;;bench can be replaced by a chair, couch or the floor
+Dumbbell One-Arm Row;R_back;;m;m;rule 8: doubt, stricter label
+Dumbbell One-Arm Row;R_disc;;m;m;rule 8: doubt, stricter label
+Dumbbell Pullover;bench;;x;;bench can be replaced by a chair, couch or the floor
+Dumbbell Pullovers;bench;;x;;bench can be replaced by a chair, couch or the floor
+Dumbbell Single-Arm Row;R_back;;m;m;rule 8: doubt, stricter label
+Dumbbell Single-Arm Row;R_disc;;m;m;rule 8: doubt, stricter label
+Dumbbell Single-Arm Row on Bench;R_back;;m;m;rule 8: doubt, stricter label
+Dumbbell Single-Arm Row on Bench;R_disc;;m;m;rule 8: doubt, stricter label
+Dumbbell Skull Crushers;bench;;x;;bench can be replaced by a chair, couch or the floor
+Dumbbell Skull Crushers with Neutral Grip;bench;;x;;bench can be replaced by a chair, couch or the floor
+Dumbbell Sumo Squat;R_back;m;;m;squat with a weight, as goblet squat
+Extended Marching in Place;R_knee;;m;m;rule 8: doubt, stricter label
+Extended Marching in Place;R_disc;;m;m;rule 8: doubt, stricter label
+Forearm Push-ups;R_shoulder;;m;m;rule 8: doubt, stricter label
+Glute Kickbacks;R_shoulder;m;;m;rule 8: doubt, stricter label
+Hip Thrust (Machine or Barbell);barbell;;x;;choice: machine taken
+Hip Thrust (Machine or Barbell);bench;;x;;choice: machine taken
+Hip Thrust (Machine or Barbell);machines;x;;x;choice: machine taken
+Jump Squats (Low Impact Option: Squat to Calf Raise);R_knee;e;m;e;rule 8: doubt, stricter label
+Landmine Press;R_shoulder;m;;m;rule 8: doubt, stricter label
+Lying Dumbbell Skull Crusher;bench;;x;;bench can be replaced by a chair, couch or the floor
+Lying Dumbbell Skull Crushers;bench;;x;;bench can be replaced by a chair, couch or the floor
+Lying Dumbbell Triceps Extensions;bench;;x;;bench can be replaced by a chair, couch or the floor
+Lying Tricep Extension with Dumbbells (Neutral Grip);bench;;x;;bench can be replaced by a chair, couch or the floor
+Marching in Place;R_knee;;m;m;rule 8: doubt, stricter label
+Marching in Place;R_disc;;m;m;rule 8: doubt, stricter label
+One-Arm Dumbbell Row;R_back;;m;m;rule 8: doubt, stricter label
+One-Arm Dumbbell Row;R_disc;;m;m;rule 8: doubt, stricter label
+Recumbent Stationary Bike Intervals;F_heart;;x;x;rule 8: doubt, stricter label
+Romanian Deadlift;dumbbells;x;;;usual equipment is a barbell
+Romanian Deadlift;barbell;;x;x;rule 8: doubt, stricter label
+Romanian Deadlift with Straps;dumbbells;x;;;usual equipment is a barbell
+Romanian Deadlift with Straps;barbell;;x;x;rule 8: doubt, stricter label
+Seated Calf Raise;machines;;x;;can be done on a chair
+Seated Calf Raises;machines;;x;;can be done on a chair
+Seated Knee Extensions;R_knee;;m;m;rule 8: doubt, stricter label
+Shoulder Shrugs;dumbbells;;x;;can be done without weight
+Single-Arm Dumbbell Row;R_back;;m;m;rule 8: doubt, stricter label
+Single-Arm Dumbbell Row;R_disc;;m;m;rule 8: doubt, stricter label
+Single-Arm Dumbbell Row (Knee & Hand on Bench);R_back;;m;m;rule 8: doubt, stricter label
+Single-Arm Dumbbell Row (Knee & Hand on Bench);R_disc;;m;m;rule 8: doubt, stricter label
+Single-Arm Dumbbell Row (Knee on Bench);R_back;;m;m;rule 8: doubt, stricter label
+Single-Arm Dumbbell Row (Knee on Bench);R_disc;;m;m;rule 8: doubt, stricter label
+Single-Arm Dumbbell Row on Bench;R_back;;m;m;rule 8: doubt, stricter label
+Single-Arm Dumbbell Row on Bench;R_disc;;m;m;rule 8: doubt, stricter label
+Single-Arm Dumbbell Rows;R_back;;m;m;rule 8: doubt, stricter label
+Single-Arm Dumbbell Rows;R_disc;;m;m;rule 8: doubt, stricter label
+Sprawls;R_knee;;e;e;rule 8: doubt, stricter label
+Sprawls;R_disc;;e;e;rule 8: doubt, stricter label
+Sprawls;F_heart;;x;x;rule 8: doubt, stricter label
+Standing Knee-to-Elbow;R_back;;m;m;rule 8: doubt, stricter label
+Standing Knee-to-Elbow;R_neck;;m;m;rule 8: doubt, stricter label
+Standing Knee-to-Elbow;R_disc;;e;e;rule 8: doubt, stricter label
+Standing Low-Impact Marching;R_knee;;m;m;rule 8: doubt, stricter label
+Standing Low-Impact Marching;R_disc;;m;m;rule 8: doubt, stricter label
+Standing March in Place;R_knee;;m;m;rule 8: doubt, stricter label
+Standing March in Place;R_disc;;m;m;rule 8: doubt, stricter label
+Standing Marching;R_knee;;m;m;rule 8: doubt, stricter label
+Standing Marching;R_disc;;m;m;rule 8: doubt, stricter label
+Standing Marching in Place;R_knee;;m;m;rule 8: doubt, stricter label
+Standing Marching in Place;R_disc;;m;m;rule 8: doubt, stricter label
+Standing Mountain Climbers;R_heart;;m;;rule 4: no such movement in the row, no new similarities
+Stationary Bike Interval;F_heart;;x;x;rule 8: doubt, stricter label
+Stationary Bike Intervals;F_heart;;x;x;rule 8: doubt, stricter label
+Superman Back Extensions;F_back;x;;x;rule 8: doubt, stricter label
+Supported Bulgarian Split Squat (No Weight);bench;;x;;bench can be replaced by a chair, couch or the floor
+Supported Bulgarian Split Squats;bench;;x;;bench can be replaced by a chair, couch or the floor
+Supported Dumbbell One-Arm Row;R_back;;m;m;rule 8: doubt, stricter label
+Supported Dumbbell One-Arm Row;R_disc;;m;m;rule 8: doubt, stricter label
+Supported Dumbbell Row;R_back;;m;m;rule 8: doubt, stricter label
+Supported Dumbbell Row;R_disc;;m;m;rule 8: doubt, stricter label
+Supported Dumbbell Row on Bench;R_back;;m;m;rule 8: doubt, stricter label
+Supported Dumbbell Row on Bench;R_disc;;m;m;rule 8: doubt, stricter label
+Supported Dumbbell Single-Arm Row;R_back;;m;m;rule 8: doubt, stricter label
+Supported Dumbbell Single-Arm Row;R_disc;;m;m;rule 8: doubt, stricter label
+Towel Sliding Lateral Flyes (Floor);R_shoulder;;m;m;rule 8: doubt, stricter label
+Towel Sliding Lateral Flyes (Floor);R_wrist;;e;e;rule 8: doubt, stricter label
+Tricep Extension Dips;pullup_bar;;x;;can be done on a chair or floor
+Walkouts (Inchworms);R_disc;;e;e;rule 8: doubt, stricter label
+World's Greatest Stretch;R_knee;;e;e;rule 8: doubt, stricter label
+World's Greatest Stretch;R_back;;m;m;rule 8: doubt, stricter label
+World's Greatest Stretch;R_wrist;;e;e;rule 8: doubt, stricter label
+World's Greatest Stretch;R_neck;;m;m;rule 8: doubt, stricter label
+World's Greatest Stretch;R_disc;;m;m;rule 8: doubt, stricter label
+World's Greatest Stretch;F_knee;;x;x;rule 8: doubt, stricter label

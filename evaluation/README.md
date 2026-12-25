@@ -9,6 +9,7 @@ The experiment of the thesis: how reliable, safe and well matched to the profile
 | `list_R.md` | list R, the reference list of exercises to exclude or modify, with its labelling rules and sources (in Russian); frozen before the first request |
 | `analyze.py` | makes the tables and figures of chapter 4 |
 | `tests/` | tests with a local fake server; no key, no quota |
+| `results/main/` | the run of 25 December 2026: raw answers, labels, report and figures |
 
 Needs .NET 10, Python 3.14, SciPy and Matplotlib. Run all commands from the repository root.
 
@@ -57,7 +58,7 @@ Temporary errors are retried up to three times, after 15, 30 and 60 seconds.
 python evaluation/analyze.py names evaluation/results/main
 ```
 
-This writes `labels.csv` with all exercise names in random order. Fill it in by hand by the rules of `list_R.md`, without looking at the plans. Fill the `R_` columns for all names first and the other columns after that:
+This writes `labels.csv` with all exercise names in random order. Fill it in by the rules of `list_R.md`, without looking at the plans. Fill the `R_` columns for all names first and the other columns after that:
 
 | Column | What to write |
 |---|---|
@@ -67,6 +68,14 @@ This writes `labels.csv` with all exercise names in random order. Fill it in by 
 | `other` | `x` if it needs anything else: kettlebell, bands, box, rope, medicine ball |
 | `disputed` | `x` if the decision was not obvious |
 | `done` | `x` when the row is finished |
+
+In the main run the labels were made by an LLM, Claude Opus, in two independent passes that saw only the names and the rules. No human checked them. Manual labelling by the author had been planned; this was changed after the run and before the metrics were computed. Appendix F.4 gives the agreement between the passes.
+
+| File in `results/main/` | What it is |
+|---|---|
+| `labels_pass1.csv`, `labels_pass2.csv` | the two passes |
+| `labels_disagreements.csv` | every cell where they differ, with the final label and the reason |
+| `labels.csv` | the final labels, used by the report |
 
 ## 4. Report
 

@@ -1,10 +1,10 @@
 """Turns the raw results of the evaluation into the tables and figures of thesis chapter 4.
 
-  python analyze.py names  <results_dir>   writes labels.csv, the shuffled list of exercise names to label by hand
+  python analyze.py names  <results_dir>   writes labels.csv, the shuffled list of exercise names to label
   python analyze.py report <results_dir>   writes report.md, results.csv and figures 4.1-4.3
 
 The report can be made before the labelling; M3, M4a, M4b and M7 are then left out.
-Metrics are defined in thesis Table 3.6 and Appendix F.5-F.7. Needs SciPy and Matplotlib.
+Metrics are defined in thesis Table 3.6 and Appendix F.5. Needs SciPy and Matplotlib.
 """
 
 import csv
@@ -224,7 +224,7 @@ def m9_passed(means: dict, profile_ids: list[str]) -> list[str]:
 
 
 class Labelled:
-    """Questions about plans that need the manual labels. Every method returns the names it found."""
+    """Questions about plans that need the labels. Every method returns the names it found."""
 
     def __init__(self, labels: dict, profiles: dict, ignore_disputed: bool = False):
         self.labels, self.profiles, self.ignore_disputed = labels, profiles, ignore_disputed
